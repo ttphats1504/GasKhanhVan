@@ -29,6 +29,7 @@ import styles from "../../styles/common/SearchHeader.module.scss";
 import formatCurrency from "@/utils/formatCurrency";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
+import { useAppSelector } from "@/redux/hooks";
 
 const { Text } = Typography;
 
@@ -41,6 +42,9 @@ const SearchHeader = () => {
   const [options, setOptions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
+
+  // Cart state from Redux
+  const cartTotalQuantity = useAppSelector((state) => state.cart.totalQuantity);
 
   // 🔹 Drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -335,7 +339,7 @@ const SearchHeader = () => {
                   </Link>
 
                   <Link href="/gio-hang" className={styles.icon_link}>
-                    <Badge count={0} showZero={false}>
+                    <Badge count={cartTotalQuantity} showZero={false}>
                       <ShoppingCartOutlined className={styles.header_icon} />
                     </Badge>
                     <Text className={styles.icon_text}>Giỏ hàng</Text>

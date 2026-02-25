@@ -12,6 +12,15 @@ const sequelize = new Sequelize(
     dialect: 'mysql',
     dialectModule: require('mysql2'),
     logging: false,
+    dialectOptions: {
+      connectTimeout: 60000, // 60 seconds
+    },
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 60000,
+      idle: 10000,
+    },
   }
 )
 

@@ -10,6 +10,9 @@ import { StyleProvider } from "@ant-design/cssinjs";
 import FloatButtons from "@/components/common/FloatButtons";
 import { useRouter } from "next/router";
 import { useEffect, useLayoutEffect } from "react";
+import { Provider } from "react-redux";
+import { store } from "@/redux/store";
+import { hydrateCart } from "@/redux/slices/cartSlice";
 
 const roboto = Roboto({
   weight: "400",
@@ -24,6 +27,11 @@ export default function App({ Component, pageProps }: AppProps) {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
+  }, []);
+
+  // Hydrate cart from localStorage on mount
+  useEffect(() => {
+    store.dispatch(hydrateCart());
   }, []);
 
   // Scroll to top IMMEDIATELY when route changes using useLayoutEffect
@@ -44,7 +52,7 @@ export default function App({ Component, pageProps }: AppProps) {
   }, [router.asPath]);
 
   return (
-    <>
+    <Provider store={store}>
       <DefaultSeo
         title="Đại lý phân phối gas các quận tại cửa hàng gas Khánh Vân - Đại lý Gas Quận 7, Gas Quận 7 Uy Tín Và Chất Lượng"
         description="Cửa hàng Gas, Đại lý Gas Quận 7 tại TP.HCM cùng đội ngũ chuyên nghiệp. Gas Quận 7 Giá Rẻ, Uy Tín Và Chất Lượng. Chúng tôi cung cấp dịch vụ giao Gas Khánh Vân và lắp đặt miễn phí. Các phụ kiện về Gas gọi là có."
@@ -69,6 +77,6 @@ export default function App({ Component, pageProps }: AppProps) {
           </main>
         </ConfigProvider>
       </StyleProvider>
-    </>
+    </Provider>
   );
 }

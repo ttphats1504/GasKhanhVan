@@ -17,8 +17,14 @@ import {
   Pagination,
   Skeleton,
   Empty,
+  message,
+  InputNumber,
 } from "antd";
-import { GiftOutlined, PhoneOutlined } from "@ant-design/icons";
+import {
+  GiftOutlined,
+  PhoneOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 import MainLayout from "@/layouts/MainLayout";
 import ProductCard from "@/components/common/ProductCard";
 import handleAPI from "@/apis/handleAPI";
@@ -30,6 +36,8 @@ import { RobotOutlined, LoadingOutlined } from "@ant-design/icons";
 import DOMPurify from "dompurify";
 import ViewedProducts from "@/components/common/ViewedProducts";
 import ProductCardSkeleton from "@/components/common/ProductCardSkeleton";
+import { useAppDispatch } from "@/redux/hooks";
+import { addToCart } from "@/redux/slices/cartSlice";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -44,6 +52,7 @@ const fetchProductDatas = async () => {
 
 const ProductDetail: React.FC = () => {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const { slug } = router.query;
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [outstandingProducts, setOutstandingProducts] = useState<Product[]>([]);
@@ -57,6 +66,21 @@ const ProductDetail: React.FC = () => {
   const [aiVisible, setAiVisible] = useState(false);
   const [aiAnswer, setAiAnswer] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    dispatch(
+      addToCart({
+        product_id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: quantity,
+        image: product.image,
+      }),
+    );
+    message.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
+  };
 
   const handleAskAI = async (question: string) => {
     if (!product) return;
@@ -73,7 +97,7 @@ const ProductDetail: React.FC = () => {
         },
         {
           "Content-Type": "application/json",
-        }
+        },
       );
       const cleanHtml = DOMPurify.sanitize(response.html);
       const stripMarkdown = cleanHtml.replace(/```[html]*|```/g, "");
@@ -81,7 +105,7 @@ const ProductDetail: React.FC = () => {
     } catch (err) {
       console.error("Ask AI error:", err);
       setAiAnswer(
-        "Xin lỗi, AI hiện không phản hồi được. Vui lòng thử lại sau."
+        "Xin lỗi, AI hiện không phản hồi được. Vui lòng thử lại sau.",
       );
     } finally {
       setAiLoading(false);
@@ -153,7 +177,7 @@ const ProductDetail: React.FC = () => {
   useEffect(() => {
     if (!product) return;
     const stored = JSON.parse(
-      localStorage.getItem("viewedProducts") || "[]"
+      localStorage.getItem("viewedProducts") || "[]",
     ) as Product[];
     const filtered = stored.filter((p) => p.id !== product.id);
     const updated = [product, ...filtered].slice(0, 50);
@@ -162,7 +186,7 @@ const ProductDetail: React.FC = () => {
 
   const pagedRelatedProducts = relatedProducts.slice(
     (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    currentPage * pageSize,
   );
 
   if (loading) {
@@ -323,7 +347,7 @@ const ProductDetail: React.FC = () => {
                             onClick={() =>
                               window.open(
                                 "https://zalo.me/0937762979",
-                                "_blank"
+                                "_blank",
                               )
                             }
                           >
@@ -361,6 +385,48 @@ const ProductDetail: React.FC = () => {
                           </Button>
                         </Col>
                       </Row>
+
+                      {/* Thêm vào giỏ hàng */}
+                      <Row
+                        gutter={[16, 16]}
+                        align="middle"
+                        style={{ margin: "14px 0px" }}
+                      >
+                        <Col xs={12} sm={8}>
+                          <Space>
+                            <Text>Số lượng:</Text>
+                            <InputNumber
+                              min={1}
+                              max={99}
+                              value={quantity}
+                              onChange={(val) => setQuantity(val || 1)}
+                              style={{ width: 70 }}
+                            />
+                          </Space>
+                        </Col>
+                        <Col xs={12} sm={16}>
+                          <Button
+                            type="primary"
+                            size="large"
+                            block
+                            icon={<ShoppingCartOutlined />}
+                            onClick={handleAddToCart}
+                            disabled={product.stock <= 0}
+                            style={{
+                              height: 48,
+                              background:
+                                product.stock > 0 ? "#52c41a" : "#d9d9d9",
+                              borderColor:
+                                product.stock > 0 ? "#52c41a" : "#d9d9d9",
+                            }}
+                          >
+                            {product.stock > 0
+                              ? "Thêm vào giỏ hàng"
+                              : "Hết hàng"}
+                          </Button>
+                        </Col>
+                      </Row>
+
                       {/* ƯU ĐÃI THÊM */}
                       {product?.description && (
                         <Card

@@ -14,6 +14,8 @@ import bannerRoutes from './src/routers/bannerRoutes'
 import brandsRoutes from './src/routers/brandsRoutes'
 import blogRoutes from './src/routers/blogRoutes'
 import uploadRoutes from './src/routers/uploadRoutes'
+import orderRoutes from './src/routers/orderRoutes'
+import webhookRoutes from './src/routers/webhookRoutes'
 
 import {mysqlDB} from './src/database/mysql'
 import Product from './src/models/ProductModel'
@@ -22,6 +24,8 @@ import Incentive from './src/models/IncentiveModel'
 import Banner from './src/models/BannerModel'
 import Brand from './src/models/BrandModel'
 import Blog from './src/models/BlogModel'
+import Order from './src/models/OrderModel'
+import ZaloAdmin from './src/models/ZaloAdminModel'
 
 dotenv.config()
 
@@ -89,6 +93,8 @@ app.use('/api/banners', bannerRoutes)
 app.use('/api/brands', brandsRoutes)
 app.use('/api/blogs', blogRoutes)
 app.use('/api', uploadRoutes)
+app.use('/api/orders', orderRoutes)
+app.use('/internal/webhook', webhookRoutes)
 
 // Start server
 const startServer = async () => {
@@ -99,6 +105,8 @@ const startServer = async () => {
   await Banner.sync({alter: true})
   await Brand.sync({alter: true})
   await Blog.sync({alter: true})
+  await Order.sync({alter: true})
+  await ZaloAdmin.sync({alter: true})
 
   await connectMongoDB()
   await connectMySQL()
