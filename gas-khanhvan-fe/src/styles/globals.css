@@ -1,46 +1,248 @@
-:root {
-  --font-mono: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji' !important;
-  --foreground-rgb: 0, 0, 0;
-  --primary-blue-800: #007aff;
-  --primary-blue-600: #10a8eb;
-  --text-color-white: #ffffff;
-  --background-color-white: #ffffff;
-  --primary-yellow-800: #fabc3f;
-  --primary-yellow-700: #ffc60b;
-  --primary-yellow-600: #fce700;
-  --primary-orange-800: #f14a00;
-  --primary-orange-700: #f66b34;
+/* Gas Khánh Vân — Clean Creative Design System
+   Layout cũ · Tuna rhythm · Không glow/AI clutter
+   Đổi màu ở :root → UI theo sau.
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn HSL (no hsl() wrapper) */
+    --background: 40 20% 99%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 21 90% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 30 40% 96%;
+    --secondary-foreground: 21 80% 28%;
+
+    --muted: 40 15% 96%;
+    --muted-foreground: 215 14% 42%;
+
+    --accent: 33 90% 94%;
+    --accent-foreground: 21 80% 28%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 12% 90%;
+    --input: 30 12% 90%;
+    --ring: 21 90% 48%;
+
+    --radius: 0.625rem; /* 10px — clean, not bubble */
+
+    --brand: 21 90% 48%;
+    --brand-foreground: 0 0% 100%;
+    --brand-soft: 33 100% 96%;
+    --brand-muted: 32 90% 88%;
+
+    /* Legacy SCSS aliases */
+    --primary-blue-800: #007aff;
+    --primary-blue-600: #10a8eb;
+    --text-color-white: #ffffff;
+    --background-color-white: #ffffff;
+    --primary-yellow-800: #f59e0b;
+    --primary-yellow-700: #fbbf24;
+    --primary-yellow-600: #fcd34d;
+    --primary-yellow-500: #fbbf24;
+    --primary-orange-800: #ea580c;
+    --primary-orange-700: #f97316;
+    --primary-orange-600: #fb923c;
+    --foreground-rgb: 15, 23, 42;
+
+    --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+    --font-display: var(--font-be-vietnam), system-ui, sans-serif;
+
+    --container-max: 1440px;
+    --container-pad: clamp(1rem, 2.5vw, 3rem);
+    --section-gap: clamp(1.75rem, 3vw, 2.75rem);
+
+    /* Tuna-inspired neutrals (adapted secondary = brand) */
+    --gkv-heading: #0f172a;
+    --gkv-body: #64748b;
+    --gkv-border: #eef0f2;
+    --gkv-surface: #ffffff;
+    --gkv-surface-2: #fafafa;
+    --gkv-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    max-width: 100vw;
+    overflow-x: hidden;
+    scroll-behavior: auto !important;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+  }
+
+  main {
+    min-height: 40vh;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ul li {
+    list-style: none !important;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+    display: block;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-site px-4 sm:px-5 md:px-6 lg:px-8 xl:px-12;
+  }
+
+  .section-pad {
+    @apply py-8 md:py-10 lg:py-12;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-600;
+  }
+
+  /*
+   * Section titles — clean commercial (no hard underline bar).
+   * Left: small brand rail · Center: soft muted label rhythm
+   */
+  .section-title {
+    @apply m-0 flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 md:text-xl;
+  }
+
+  .section-title::before {
+    content: "";
+    @apply h-5 w-1 shrink-0 rounded-full bg-brand-600 md:h-6;
+  }
+
+  .section-title-center {
+    @apply m-0 text-center font-display text-lg font-bold tracking-tight text-slate-900 md:text-xl;
+  }
+
+  /* optional soft caption under centered titles */
+  .section-title-center + .section-subtitle,
+  .section-kicker {
+    @apply mt-1 text-center text-xs font-medium uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .section-subtitle {
+    @apply max-w-2xl text-sm text-muted-foreground md:text-base;
+  }
+
+  /* Hairline separator between product blocks — softer than border-y bars */
+  .section-soft-divide {
+    @apply relative;
+  }
+  .section-soft-divide + .section-soft-divide {
+    @apply mt-1 pt-1;
+  }
+  .section-soft-divide + .section-soft-divide::before {
+    content: "";
+    @apply absolute left-1/2 top-0 h-px w-[min(100%,42rem)] -translate-x-1/2 bg-gradient-to-r from-transparent via-slate-200 to-transparent;
+  }
+
+  /* Solid brand CTA — no shine / no lift glow */
+  .btn-brand {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5
+      text-sm font-semibold text-white transition-colors duration-150
+      hover:bg-brand-700 active:bg-brand-800;
+  }
+
+  .card-surface {
+    @apply rounded-lg border border-border bg-card shadow-none transition-colors duration-150
+      hover:border-slate-300;
+  }
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  scroll-behavior: auto !important;
-}
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background-color: #f5f5f5;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul li {
-  list-style: none !important;
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 .ant-menu-dark.ant-menu-horizontal {
   flex: 1;
+}
+
+.ant-btn-primary {
+  box-shadow: none !important;
+}
+
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f8fafc;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Kill Ant Layout gray gutters if any leftover */
+.ant-layout,
+.ant-layout-content {
+  background: #fff !important;
+}
+body {
+  background: #fff !important;
 }

@@ -1,16 +1,15 @@
 import handleAPI from "@/apis/handleAPI";
-import CustomBreadcrumbs, {
-  CustomBreadcrumbItem,
-} from "@/components/common/CustomBreadcrumbs";
+import { CustomBreadcrumbItem } from "@/components/common/CustomBreadcrumbs";
 import GasCylinderPage from "@/components/gascylinder/GasCylinderPage";
 import CategoryLayout from "@/layouts/CategoryLayout";
 import Category from "@/models/Category";
 import Brand from "@/models/Brand";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
-import { Col, Skeleton } from "antd";
+import { useEffect, useMemo, useState } from "react";
 import ViewedProducts from "@/components/common/ViewedProducts";
 import ProductCardSkeleton from "@/components/common/ProductCardSkeleton";
+import PageHero from "@/components/common/PageHero";
+import Container from "@/components/common/Container";
 
 export const fetchCategoryBySlug = async (slug: string) => {
   try {
@@ -98,31 +97,39 @@ export default function CategoryPagePage() {
     loadData();
   }, [router.query.slug]);
 
+  const pageTitle = useMemo(() => {
+    if (isFeatured) return "Khuyến mãi";
+    if (category?.name) return category.name;
+    if (brand?.name) return brand.name;
+    const last = breadcrumbs[breadcrumbs.length - 1];
+    return last?.label || "Sản phẩm";
+  }, [isFeatured, category, brand, breadcrumbs]);
+
   if (loading) {
     return (
       <CategoryLayout>
-        <Skeleton.Input active style={{ width: 300, marginBottom: 20 }} />
-        <Skeleton.Image
-          active
-          style={{ width: "100%", height: 300, marginBottom: 20 }}
-        />
-        <ProductCardSkeleton count={12} />
+        <div className="border-b border-slate-100 bg-slate-50/80 py-10 md:py-12">
+          <div className="mx-auto h-8 w-48 animate-pulse rounded bg-slate-200" />
+          <div className="mx-auto mt-3 h-4 w-40 animate-pulse rounded bg-slate-200" />
+        </div>
+        <Container className="py-6">
+          <ProductCardSkeleton count={9} />
+        </Container>
       </CategoryLayout>
     );
   }
 
-  // Hiển thị GasCylinderPage với category nếu có, hoặc chỉ brand nếu không có category
   return (
     <CategoryLayout>
-      <CustomBreadcrumbs items={breadcrumbs} style={{ margin: "20px 0" }} />
+      <PageHero title={pageTitle} crumbs={breadcrumbs} />
       <GasCylinderPage
         cate={category || undefined}
         selectedBrand={brand?.id || null}
         isFeatured={isFeatured}
       />
-      <Col xs={24} style={{ marginTop: 40 }}>
+      <Container className="pb-10 pt-2 md:pb-14">
         <ViewedProducts />
-      </Col>
+      </Container>
     </CategoryLayout>
   );
 }

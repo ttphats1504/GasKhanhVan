@@ -1,83 +1,33 @@
 .brand_container {
-  background: #fff;
-  margin: 20px auto;
-  padding: 18px 20px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(22, 27, 46, 0.04);
-  position: relative;
-
+  background: #fff; margin: 20px auto; padding: 12px 8px;
+  border: 1px solid #eef0f2; border-radius: 10px; box-shadow: none;
   :global {
-    .slick-slider {
-      position: relative;
-    }
-
-    /* phần list hiển thị item */
-    .slick-list {
-      overflow: hidden; // 👈 item không bị lộ ra ngoài
-      padding: 6px 0;
-    }
-
+    .slick-list { overflow: hidden; padding: 4px 0; }
     .slick-slide {
-      padding: 0 10px; // khoảng cách giữa các brand
-      display: flex !important;
-      justify-content: center;
-      align-items: center;
-      box-sizing: border-box;
+      padding: 0 8px; display: flex !important; justify-content: center; align-items: center;
     }
   }
-  /* arrows */
   :global(.custom-arrow) {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 30;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease;
-
-    &:hover {
-      transform: translateY(-50%) scale(1.1);
-      background: #f5f5f5;
-    }
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+    width: 32px; height: 32px; border-radius: 50%; background: #fff;
+    border: 1px solid #eef0f2; box-shadow: none; display: none !important;
+    align-items: center; justify-content: center; cursor: pointer;
+    @media (min-width: 1024px) { display: flex !important; }
+    &:hover { background: #f5f5f5; transform: translateY(-50%); }
   }
-
-  :global(.custom-arrow.next) {
-    right: -35px;
-  }
-
-  :global(.custom-arrow.prev) {
-    left: -35px;
-  }
+  :global(.custom-arrow.next) { right: -6px; }
+  :global(.custom-arrow.prev) { left: -6px; }
 }
-
 .brand_item {
-  width: 140px;
-  height: 80px;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  box-shadow: 0 1px 4px rgba(11, 12, 34, 0.03);
-  cursor: pointer;
-  padding: 8px;
-  overflow: hidden;
+  width: 100%; max-width: 130px; height: 64px;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  border: 1px solid transparent; padding: 6px; cursor: pointer; background: #fff; border-radius: 8px;
 }
-
-.brand_item:hover {
-  transform: scale(1.1);
+@media (min-width: 1024px) {
+  .brand_item:hover { border-color: #eef0f2; transform: none; }
 }
-
 .brand_image {
-  max-height: 64px;
-  max-width: 100%;
-  object-fit: contain;
+  max-height: 48px; max-width: 100%; object-fit: contain; opacity: 0.75;
+  filter: grayscale(0.25); transition: opacity 0.15s ease, filter 0.15s ease;
 }
+.brand_item:hover .brand_image { opacity: 1; filter: none; }

@@ -1,355 +1,104 @@
-.container {
-  padding: 0 5rem;
+.container, .container_home {
+  padding: 0 16px;
+  background: #fff;
+  max-width: 1440px;
+  margin: 0 auto;
+  @media (min-width: 768px) { padding: 0 24px; }
+  @media (min-width: 1024px) { padding: 0 32px; }
+  @media (min-width: 1280px) { padding: 0 48px; }
 }
-
-.container_home_mobile {
-  padding: 0 20px;
-}
-
-// Hero wrapper - seamless connection
+.container_home_mobile { padding: 0 16px; background: #fff; }
 .hero_wrapper {
   position: relative;
-  padding: 40px 5rem 40px;
-  margin-bottom: 0;
-  background: linear-gradient(to bottom,
-    rgba(255, 247, 230, 0.4) 0%,
-    rgba(255, 247, 230, 0.6) 100%
-  );
-
-  @media (max-width: 1024px) {
-    padding: 30px 2rem 30px;
-  }
-
-  @media (max-width: 768px) {
-    padding: 20px 0 20px;
-  }
+  padding: 12px 0 0;
+  background: #fff;
+  margin: 0;
+  width: auto;
 }
-
-
-
-// Content flow wrapper - seamless sections
-.content_flow {
-  position: relative;
-  background: linear-gradient(to bottom,
-    rgba(255, 247, 230, 0.6) 0%,
-    rgba(255, 247, 230, 0.4) 15%,
-    rgba(255, 255, 255, 0.3) 40%,
-    rgba(255, 247, 230, 0.2) 70%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
-  min-height: 100vh;
-
-  // Remove gaps between sections
-  > * {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  // All children above overlay
-  > * {
-    position: relative;
-    z-index: 1;
-  }
-}
-
-
-
-
-
-.top_bg {
-  background: transparent;
-  height: 100%;
-  padding-top: 0;
-  padding-bottom: 0;
-  margin-top: 0;
-  margin-bottom: 0;
-  position: relative;
-
-  // Content wrapper
-  > * {
-    position: relative;
-    z-index: 1;
-  }
-}
-
+.content_flow { background: #fff; padding-bottom: 8px; }
+.top_bg { background: transparent; position: relative; z-index: 2; }
 .section_header {
-  position: relative;
-  margin: 20px 0 30px;
-  padding-top: 20px;
+  margin: 28px 0 16px !important;
+  padding: 0;
+  flex-direction: column !important;
+  gap: 6px !important;
 }
-
 .title {
-  color: var(--primary-orange-700) !important;
-  font-size: 2.5rem !important;
-  font-weight: 700;
-  margin: 20px auto;
-  position: relative;
-  text-shadow: 2px 2px 4px rgba(255, 122, 24, 0.1);
+  color: #0f172a !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
+  text-transform: none !important;
+  margin: 0 !important;
+  text-align: center;
+  line-height: 1.25 !important;
+  text-shadow: none !important;
+  @media (min-width: 768px) { font-size: 1.6rem !important; }
 }
-
-.fabGroup {
-  right: 24px;
-  bottom: 150px !important; // lift up a little
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.border {
+  width: 40px; height: 2px; background: #ea580c; margin: 0 auto; border-radius: 1px;
 }
-
-/* Common animation */
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.15);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.fabGroup :global(.ant-float-btn) {
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  animation: pulse 2s infinite;
-}
-
-.fabGroup :global(.ant-float-btn:hover) {
-  transform: scale(1.2);
-}
-
-/* Specific brand styles */
-.callBtn :global(.ant-float-btn-body) {
-  background: #e53935;
-  color: white;
-}
-
-.zaloBtn :global(.ant-float-btn-body) {
-  background: #0068ff; // Zalo brand blue
-}
-
-.messBtn :global(.ant-float-btn-body) {
-  background: #00b2ff; // Messenger blue
-  color: white;
-}
-
-.iconFix {
-  display: block !important;
-  margin: 0 auto !important;
-}
-
 .contact_section {
-  padding: 60px 5rem;
-  margin-top: 50px;
-  background: transparent;
-  position: relative;
-  overflow: hidden;
-
-  @media (max-width: 900px) {
-    padding: 40px 20px;
-  }
-
-  // 🎨 Floating icons decoration
-  .floating_icons {
-    display: none; // Ẩn để gọn gàng hơn
-  }
-
+  padding: 40px 16px;
+  margin-top: 24px;
+  background: #fafafa;
+  border-top: 1px solid #eef0f2;
+  @media (min-width: 768px) { padding: 48px 24px; }
+  .floating_icons { display: none; }
   .contact_header {
-    margin-bottom: 40px;
-    position: relative;
-    z-index: 1;
-    text-align: center;
-
+    margin-bottom: 24px; text-align: center;
     h2 {
-      color: #d46b08;
-      font-weight: 700;
-      font-size: 36px;
-      position: relative;
-      display: inline-block;
-      margin-bottom: 16px;
-
+      color: #0f172a; font-weight: 700; font-size: 1.5rem;
+      position: relative; display: inline-block; margin-bottom: 10px; padding-bottom: 8px;
       &::after {
-        content: "";
-        position: absolute;
-        bottom: -8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 70px;
-        height: 4px;
-        background: linear-gradient(90deg, #fa8c16, #faad14);
-        border-radius: 3px;
+        content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 40px; height: 2px; background: #ea580c; border-radius: 1px;
       }
     }
-
-    p {
-      font-size: 17px;
-      color: #8c8c8c;
-      font-weight: 400;
-      max-width: 600px;
-      margin: 0 auto;
-    }
+    p { font-size: 14px; color: #64748b; max-width: 36rem; margin: 8px auto 0; }
   }
-
   .contact_card {
-    border-radius: 16px;
-    border: 2px solid #ffe7ba;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 16px rgba(250, 140, 22, 0.08);
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-    background: #ffffff;
-    height: 100%; // Đảm bảo tất cả cards có chiều cao bằng nhau
-
-    &:nth-child(1) {
-      border-color: #ffe7ba;
-    }
-    &:nth-child(2) {
-      border-color: #ffd591;
-    }
-    &:nth-child(3) {
-      border-color: #ffc069;
-    }
-    &:nth-child(4) {
-      border-color: #ffa940;
-    }
-
+    border-radius: 10px; border: 1px solid #eef0f2; background: #fff;
+    box-shadow: none; height: 100%;
+    transition: border-color 0.15s ease;
     &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(250, 140, 22, 0.2);
-      border-color: #fa8c16;
-
-      .contact_icon {
-        transform: scale(1.1);
-        background: linear-gradient(135deg, #fa8c16 0%, #faad14 100%);
-        color: #fff;
-      }
+      border-color: #e2e8f0; box-shadow: none; transform: none;
+      .contact_icon { transform: none; background: #fff7ed; color: #ea580c; }
     }
-
     .contact_card_content {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      position: relative;
-      z-index: 1;
-      height: 100%;
-
+      display: flex; gap: 12px; align-items: flex-start;
       .contact_icon {
-        font-size: 24px;
-        color: #fa8c16;
-        transition: all 0.3s ease;
-        background: linear-gradient(135deg, #fff7e6 0%, #ffe7ba 100%);
-        width: 56px;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 14px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(250, 140, 22, 0.15);
+        width: 44px; height: 44px; border-radius: 10px; background: #f5f5f5; color: #334155;
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+        box-shadow: none; flex-shrink: 0;
       }
     }
-
-    .contact_link {
-      color: #d46b08;
-      font-weight: 600;
-      font-size: 16px;
-      transition: all 0.2s ease;
-      position: relative;
-
-      &:hover {
-        color: #fa8c16;
-      }
-    }
+    .contact_link { color: #0f172a; font-weight: 600; font-size: 14px; &:hover { color: #ea580c; } }
   }
-
   .contact_cta {
-    height: 56px;
-    font-size: 17px;
-    font-weight: 700;
-    background: linear-gradient(135deg, #fa8c16 0%, #faad14 100%);
-    border: none;
-    border-radius: 14px;
-    box-shadow: 0 6px 20px rgba(250, 140, 22, 0.35);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    position: relative;
-    overflow: hidden;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-top: 8px;
-
-    // Shine effect
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.4),
-        transparent
-      );
-      transition: left 0.5s ease;
-    }
-
-    &:hover::before {
-      left: 100%;
-    }
-
-    span {
-      position: relative;
-      z-index: 1;
-    }
-
-    &:hover {
-      transform: translateY(-3px) scale(1.01);
-      box-shadow: 0 10px 32px rgba(250, 140, 22, 0.5);
-      background: linear-gradient(135deg, #faad14 0%, #ffc53d 100%);
-    }
-
-    &:active {
-      transform: translateY(-1px) scale(1);
-      box-shadow: 0 4px 16px rgba(250, 140, 22, 0.4);
-    }
+    height: 44px; border-radius: 10px; background: #ea580c; border: none;
+    font-weight: 600; box-shadow: none; text-transform: none; letter-spacing: 0;
+    width: 100%; font-size: 14px;
+    &::before { display: none; }
+    &:hover { background: #c2410c; transform: none; box-shadow: none; }
   }
-
   .map_container {
-    width: 100%;
-    height: 100%;
-    min-height: 450px;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 8px 32px rgba(250, 140, 22, 0.15);
-    border: 3px solid #ffe7ba;
-    position: relative;
-    background: #ffffff;
-    transition: all 0.3s ease;
-
-    &:hover {
-      box-shadow: 0 12px 48px rgba(250, 140, 22, 0.25);
-      border-color: #fa8c16;
-      transform: translateY(-2px);
-    }
-
-    @media (max-width: 900px) {
-      min-height: 350px;
-    }
-
-    iframe {
-      transition: all 0.3s ease;
-      position: relative;
-      z-index: 1;
-    }
+    min-height: 280px; border-radius: 10px; border: 1px solid #eef0f2;
+    box-shadow: none; overflow: hidden; background: #fff;
+    @media (min-width: 768px) { min-height: 360px; }
+    @media (min-width: 1024px) { min-height: 420px; }
+    &:hover { transform: none; border-color: #e2e8f0; box-shadow: none; }
   }
-
-  .map_wrapper {
-    width: 100%;
-    height: 100%;
-    iframe {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-  }
+  .map_wrapper { width: 100%; height: 100%; }
 }
+.fabGroup {
+  right: 16px; bottom: 120px !important; display: flex; flex-direction: column; gap: 10px;
+}
+.fabGroup :global(.ant-float-btn) {
+  animation: none !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+.callBtn :global(.ant-float-btn-body) { background: #dc2626; color: #fff; }
+.zaloBtn :global(.ant-float-btn-body) { background: #0068ff; }
+.messBtn :global(.ant-float-btn-body) { background: #00b2ff; color: #fff; }
+.iconFix { display: block !important; margin: 0 auto !important; }

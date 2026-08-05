@@ -1,3 +1,30 @@
-.background {
-  // background: black;
+.area { padding: 8px 0 4px; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  @media (min-width: 640px) { grid-template-columns: repeat(3, 1fr); }
 }
+.card {
+  display: block;
+  padding: 18px 16px;
+  background: #fafafa;
+  border: 1px solid var(--gkv-border, #eef0f2);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  min-height: 108px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  &:hover { border-color: #fdba74; background: #fff7ed; }
+}
+.badge {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #0f172a; }
+.sub { margin: 0; font-size: 13px; color: #64748b; }
+.background { display: none; }

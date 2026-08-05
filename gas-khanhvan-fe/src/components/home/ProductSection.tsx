@@ -1,13 +1,9 @@
-import { Col, Flex, Grid, Pagination, Row, Typography, Spin } from "antd";
 import Container from "../common/Container";
-import styles from "../../styles/home/ProductSection.module.scss";
 import ProductCard from "../common/ProductCard";
 import handleAPI from "@/apis/handleAPI";
 import { useEffect, useState } from "react";
 import Product from "@/models/Product";
-
-const { useBreakpoint } = Grid;
-const { Title } = Typography;
+import { cn } from "@/lib/utils";
 
 type ProductSectionProps = {
   title: string;
@@ -21,21 +17,36 @@ const fetchProductDatas = async (
   limit = 6,
   categoryId?: number,
   brandId?: number,
-  isFeatured?: boolean,
+  isFeatured?: boolean
 ) => {
-  let api = `/api/products?page=${page}&limit=${limit}`;
-  if (categoryId) api += `&typeId=${categoryId}`;
-  if (brandId) api += `&brandId=${brandId}`;
-  if (isFeatured) api += `&featured=true`;
-
+  let api = "/api/products?page=" + page + "&limit=" + limit;
+  if (categoryId) api += "&typeId=" + categoryId;
+  if (brandId) api += "&brandId=" + brandId;
+  if (isFeatured) api += "&featured=true";
   try {
-    const res = await handleAPI(api, "get");
-    return res;
+    return await handleAPI(api, "get");
   } catch (error) {
     console.error("Error fetching Products:", error);
     return null;
   }
 };
+
+function usePageSize() {
+  const [limit, setLimit] = useState(6);
+  useEffect(() => {
+    const calc = () => {
+      const w = window.innerWidth;
+      if (w < 640) setLimit(4);
+      else if (w < 768) setLimit(6);
+      else if (w < 1024) setLimit(8);
+      else setLimit(12);
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+  return limit;
+}
 
 export default function ProductSection({
   title,
@@ -44,79 +55,81 @@ export default function ProductSection({
   isFeatured,
 }: ProductSectionProps) {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(1);
-  const [totalItems, setTotalItems] = useState<number>(0);
-  const screens = useBreakpoint();
-  const [limit, setLimit] = useState(6);
-
-  const fetchData = async (page: number) => {
-    setLoading(true);
-    const res: any = await fetchProductDatas(
-      page,
-      limit,
-      categoryId,
-      brandId,
-      isFeatured,
-    );
-    if (res) {
-      setProducts(res.data);
-      setTotalItems(res.totalItems);
-    }
-    setLoading(false);
-  };
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const limit = usePageSize();
 
   useEffect(() => {
-    if (screens.xs) setLimit(2);
-    else if (screens.sm) setLimit(4);
-    else if (screens.md) setLimit(6);
-    else if (screens.lg) setLimit(8);
-    else setLimit(12);
-  }, [screens]);
-
-  useEffect(() => {
-    fetchData(page);
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const res: any = await fetchProductDatas(
+        page,
+        limit,
+        categoryId,
+        brandId,
+        isFeatured
+      );
+      if (!cancelled && res) {
+        setProducts(res.data || []);
+        setTotalItems(res.totalItems || 0);
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [page, limit, categoryId, brandId, isFeatured]);
 
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-  };
+  useEffect(() => {
+    setPage(1);
+  }, [limit, categoryId, brandId, isFeatured]);
 
-  if (!loading && products.length <= 0) return <></>;
+  if (!loading && products.length <= 0) return null;
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 
   return (
-    <div className={styles.section_wrapper}>
+    <section className="bg-white py-4 md:py-5">
       <Container>
-        <Flex vertical>
-          <Title level={3} className={styles.product_title}>
-            {title}
-          </Title>
-          <div className={styles.line_break}></div>
-        </Flex>
+        <h3 className="section-title mb-3 md:mb-4">{title}</h3>
 
-        <Row className={styles.card_wrap} gutter={[16, 16]}>
-          {products.map((product: Product) => (
-            <Col key={product.id} xs={12} sm={8} md={6} lg={6} xl={4}>
-              <ProductCard product={product} />
-            </Col>
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3",
+            "md:grid-cols-4 md:gap-4 lg:grid-cols-4 xl:grid-cols-6"
+          )}
+        >
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
-        </Row>
+        </div>
 
         {totalItems > limit && (
-          <Flex
-            justify="center"
-            style={{ marginTop: "2rem", marginBottom: "2rem" }}
-          >
-            <Pagination
-              current={page}
-              total={totalItems}
-              pageSize={limit}
-              onChange={handlePageChange}
-              showSizeChanger={false}
-            />
-          </Flex>
+          <div className="mt-5 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 disabled:opacity-40"
+            >
+              Trước
+            </button>
+            <span className="text-sm text-slate-500">
+              {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 disabled:opacity-40"
+            >
+              Sau
+            </button>
+          </div>
         )}
       </Container>
-    </div>
+    </section>
   );
 }

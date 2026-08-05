@@ -1,47 +1,90 @@
 import "@/styles/globals.css";
-import "antd/dist/reset.css"; // với Antd v5
+import "antd/dist/reset.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import "lenis/dist/lenis.css";
 import type { AppProps } from "next/app";
-import { Roboto } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 import { DefaultSeo } from "next-seo";
 import { ConfigProvider } from "antd";
 import { StyleProvider } from "@ant-design/cssinjs";
 import FloatButtons from "@/components/common/FloatButtons";
+import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import { useRouter } from "next/router";
 import { useEffect, useLayoutEffect } from "react";
 import { Provider } from "react-redux";
 import { store } from "@/redux/store";
 import { hydrateCart } from "@/redux/slices/cartSlice";
 
-const roboto = Roboto({
-  weight: "400",
-  subsets: ["latin"],
+const beVietnam = Be_Vietnam_Pro({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-be-vietnam",
+  display: "swap",
 });
+
+const antdTheme = {
+  token: {
+    colorPrimary: "#ea580c",
+    colorInfo: "#ea580c",
+    colorSuccess: "#16a34a",
+    colorWarning: "#f59e0b",
+    colorError: "#dc2626",
+    colorLink: "#c2410c",
+    borderRadius: 10,
+    borderRadiusLG: 10,
+    borderRadiusSM: 8,
+    fontFamily: "var(--font-be-vietnam), system-ui, sans-serif",
+    colorBgLayout: "#fafafa",
+    colorBgContainer: "#ffffff",
+    controlHeight: 40,
+    controlHeightLG: 44,
+    boxShadow: "0 4px 16px rgba(15,23,42,0.06)",
+    boxShadowSecondary: "0 4px 16px rgba(15,23,42,0.06)",
+  },
+  components: {
+    Button: {
+      primaryShadow: "none",
+      fontWeight: 600,
+      controlHeight: 42,
+      borderRadius: 10,
+    },
+    Card: {
+      borderRadiusLG: 10,
+      paddingLG: 16,
+    },
+    Menu: {
+      darkItemBg: "transparent",
+      darkItemSelectedBg: "transparent",
+      darkItemHoverBg: "transparent",
+      itemBorderRadius: 8,
+    },
+    Input: {
+      borderRadius: 10,
+      activeBorderColor: "#ea580c",
+      hoverBorderColor: "#f97316",
+    },
+  },
+};
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
 
-  // Disable browser scroll restoration
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
   }, []);
 
-  // Hydrate cart from localStorage on mount
   useEffect(() => {
     store.dispatch(hydrateCart());
   }, []);
 
-  // Scroll to top IMMEDIATELY when route changes using useLayoutEffect
   useLayoutEffect(() => {
-    // Force scroll multiple times to override any interference
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
 
-    // Also scroll after a tiny delay to catch late interference
     const timer = setTimeout(() => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -64,17 +107,13 @@ export default function App({ Component, pageProps }: AppProps) {
         }}
       />
       <StyleProvider hashPriority="high">
-        <ConfigProvider
-          theme={{
-            token: {
-              colorPrimary: "#F14A00",
-            },
-          }}
-        >
-          <main className={roboto.className}>
-            <FloatButtons />
-            <Component {...pageProps} />
-          </main>
+        <ConfigProvider theme={antdTheme}>
+          <SmoothScrollProvider>
+            <main className={`${beVietnam.variable} ${beVietnam.className}`}>
+              <FloatButtons />
+              <Component {...pageProps} />
+            </main>
+          </SmoothScrollProvider>
         </ConfigProvider>
       </StyleProvider>
     </Provider>

@@ -1,44 +1,35 @@
+import { ReactNode } from "react";
 import Navbar from "@/components/common/Navbar";
-import React, { ReactNode, useEffect, useState } from "react";
 import HeadTag from "@/components/home/HeadTag";
-
-import styles from "../styles/home/Home.module.scss";
-import { Layout } from "antd";
 import Footer from "@/components/common/Footer";
 import ContactSection from "@/components/common/ContactSection";
 import SearchHeader from "@/components/common/SearchHeader";
+import Container from "@/components/common/Container";
 
 type MainLayoutProps = {
   children: ReactNode;
+  /** When true, children own layout (PageHero / Container). Default wraps Container. */
+  fullBleed?: boolean;
 };
-const { Content } = Layout;
 
-export default function MainLayout({ children }: MainLayoutProps) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  // 🔹 Detect screen size
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+export default function MainLayout({
+  children,
+  fullBleed = false,
+}: MainLayoutProps) {
   return (
-    <Layout>
+    <div className="min-h-screen bg-white text-slate-900">
       <HeadTag />
       <SearchHeader />
       <Navbar />
-      <Content
-        className={
-          isMobile ? `${styles.container_home_mobile}` : styles.container
-        }
-      >
-        <main>{children}</main>
-      </Content>
+      <main className="w-full bg-white">
+        {fullBleed ? (
+          children
+        ) : (
+          <Container className="py-4 md:py-6">{children}</Container>
+        )}
+      </main>
       <ContactSection />
       <Footer />
-    </Layout>
+    </div>
   );
 }

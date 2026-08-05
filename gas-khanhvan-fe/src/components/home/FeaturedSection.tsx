@@ -1,22 +1,13 @@
-import { Col, Flex, Grid, Row, Typography, Button } from "antd";
 import Container from "../common/Container";
-import styles from "../../styles/home/FeaturedSection.module.scss";
 import ProductCard from "../common/ProductCard";
 import handleAPI from "@/apis/handleAPI";
 import { useEffect, useState } from "react";
 import Product from "@/models/Product";
-import {
-  FireOutlined,
-  ThunderboltOutlined,
-  ClockCircleOutlined,
-  ArrowRightOutlined,
-} from "@ant-design/icons";
 import { useRouter } from "next/router";
+import { Clock, ArrowRight, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const { useBreakpoint } = Grid;
-const { Title, Text } = Typography;
-
-// Countdown timer hook
 const useCountdown = () => {
   const [timeLeft, setTimeLeft] = useState({
     hours: 0,
@@ -25,126 +16,124 @@ const useCountdown = () => {
   });
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
+    const tick = () => {
       const now = new Date();
-      const endOfDay = new Date();
-      endOfDay.setHours(23, 59, 59, 999);
-
-      const difference = endOfDay.getTime() - now.getTime();
-
-      if (difference > 0) {
+      const end = new Date();
+      end.setHours(23, 59, 59, 999);
+      const diff = end.getTime() - now.getTime();
+      if (diff > 0) {
         setTimeLeft({
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
+          hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((diff / 1000 / 60) % 60),
+          seconds: Math.floor((diff / 1000) % 60),
         });
       }
     };
-
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
   }, []);
 
   return timeLeft;
 };
 
-const fetchFeaturedProducts = async (limit = 6) => {
-  let api = `/api/products?page=1&limit=${limit}&featured=true`;
-
-  try {
-    const res = await handleAPI(api, "get");
-    return res;
-  } catch (error) {
-    console.error("Error fetching Featured Products:", error);
-    return null;
-  }
-};
+function useLimit() {
+  const [limit, setLimit] = useState(6);
+  useEffect(() => {
+    const calc = () => {
+      const w = window.innerWidth;
+      if (w < 640) setLimit(4);
+      else if (w < 1024) setLimit(6);
+      else setLimit(12);
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+  return limit;
+}
 
 export default function FeaturedSection() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const screens = useBreakpoint();
-  const [limit, setLimit] = useState(6);
+  const [loading, setLoading] = useState(false);
+  const limit = useLimit();
   const timeLeft = useCountdown();
   const router = useRouter();
 
-  const fetchData = async () => {
-    setLoading(true);
-    const res: any = await fetchFeaturedProducts(limit);
-    if (res) {
-      setProducts(res.data);
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    if (screens.xs) setLimit(4);
-    else if (screens.sm) setLimit(6);
-    else if (screens.md) setLimit(8);
-    else if (screens.lg) setLimit(10);
-    else setLimit(12);
-  }, [screens]);
-
-  useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const res: any = await handleAPI(
+          "/api/products?page=1&limit=" + limit + "&featured=true",
+          "get",
+        );
+        if (!cancelled && res) setProducts(res.data || []);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [limit]);
 
-  if (!loading && products.length <= 0) return <></>;
+  if (!loading && products.length <= 0) return null;
+
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <div className={styles.featured_wrapper}>
+    <section className="bg-slate-50/70 py-5 md:py-7">
       <Container>
-        <div className={styles.featured_header}>
-          <Flex align="center" gap={12} className={styles.header_content}>
-            <div className={styles.icon_wrapper}>
-              <FireOutlined className={styles.fire_icon} />
-            </div>
-            <div>
-              <Title level={2} className={styles.featured_title}>
-                KHUYẾN MÃI HÔM NAY
-              </Title>
-              <Text className={styles.featured_subtitle}>
-                <ThunderboltOutlined /> Giá sốc - Số lượng có hạn
-              </Text>
-            </div>
-          </Flex>
-
-          <div className={styles.timer_badge}>
-            <ClockCircleOutlined className={styles.clock_icon} />
-            <span className={styles.timer_text}>
-              {String(timeLeft.hours).padStart(2, "0")}:
-              {String(timeLeft.minutes).padStart(2, "0")}:
-              {String(timeLeft.seconds).padStart(2, "0")}
+        <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+              Ưu đãi
+            </p>
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
+              Khuyến mãi hôm nay
+            </h2>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+              <Zap className="h-3.5 w-3.5 text-brand-600" />
+              Giá sốc · Số lượng có hạn
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 self-start rounded-lg bg-slate-900 px-3 py-2 text-white">
+            <Clock className="h-4 w-4" />
+            <span className="font-mono text-sm font-bold tabular-nums">
+              {pad(timeLeft.hours)}:{pad(timeLeft.minutes)}:
+              {pad(timeLeft.seconds)}
             </span>
           </div>
         </div>
 
-        <Row className={styles.card_wrap} gutter={[16, 16]}>
-          {products.map((product: Product) => (
-            <Col key={product.id} xs={12} sm={8} md={6} lg={6} xl={4}>
-              <ProductCard product={product} />
-            </Col>
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3",
+            "md:grid-cols-4 md:gap-4 xl:grid-cols-6",
+          )}
+        >
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
-        </Row>
+        </div>
 
-        {/* View All Button */}
-        <Flex justify="center" style={{ marginTop: 40 }}>
+        <div className="mt-5 flex justify-center md:mt-6">
           <Button
-            type="primary"
-            size="large"
-            className={styles.view_all_btn}
-            icon={<ArrowRightOutlined />}
             onClick={() => {
               window.scrollTo(0, 0);
               setTimeout(() => router.push("/khuyen-mai"), 10);
             }}
+            className="gap-2"
           >
-            Xem tất cả sản phẩm khuyến mãi
+            Xem tất cả khuyến mãi
+            <ArrowRight className="h-4 w-4" />
           </Button>
-        </Flex>
+        </div>
       </Container>
-    </div>
+    </section>
   );
 }

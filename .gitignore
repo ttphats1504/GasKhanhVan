@@ -47,3 +47,9 @@ coverage/
 
 # Vercel
 .vercel
+
+# Theme
+.tunatheme
+# Local theme reference
+gas-khanhvan-fe/tunatheme/
+

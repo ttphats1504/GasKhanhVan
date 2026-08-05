@@ -1,33 +1,25 @@
-import {
-  Typography,
-  Menu,
-  Skeleton,
-  Collapse,
-  Checkbox,
-  Slider,
-  Space,
-  Tag,
-  Divider,
-} from "antd";
-import type { MenuProps, CheckboxProps } from "antd";
-import {
-  AppstoreOutlined,
-  FireOutlined,
-  DollarOutlined,
-  TagsOutlined,
-  ThunderboltOutlined,
-  StarOutlined,
-  TrophyOutlined,
-} from "@ant-design/icons";
-import styles from "@/styles/common/FilterSideBar.module.scss";
-import { useEffect, useState } from "react";
-import handleAPI from "@/apis/handleAPI";
-import { useRouter } from "next/router";
-import Category from "@/models/Category";
-import Brand from "@/models/Brand";
+"use client";
 
-const { Title, Text } = Typography;
-const { Panel } = Collapse;
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/router";
+import { ChevronDown, DollarSign, Tags, Star, Zap, Trophy } from "lucide-react";
+import handleAPI from "@/apis/handleAPI";
+import Brand from "@/models/Brand";
+import { getCategories } from "@/lib/categories";
+import { buildCategoryTree, CategoryNode } from "@/lib/nav";
+import CategoryTree from "@/components/nav/CategoryTree";
+import { cn } from "@/lib/utils";
+import formatCurrency from "@/utils/formatCurrency";
+import {
+  getRememberedFilters,
+  setRememberedFilters,
+} from "@/lib/navState";
 
 export interface FilterOptions {
   priceRange?: [number, number];
@@ -42,362 +34,280 @@ type FilterSideBarProps = {
   onFilterChange?: (filters: FilterOptions) => void;
 };
 
-type MenuItem = Required<MenuProps>["items"][number];
+const PRICE_MIN = 0;
+const PRICE_MAX = 5000000;
+const PRICE_STEP = 100000;
 
-interface LevelKeysProps {
-  key?: string;
-  children?: LevelKeysProps[];
+function FilterSection({
+  title,
+  icon,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="rounded-lg border border-slate-100 bg-slate-50/80">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold text-slate-800"
+      >
+        <span className="text-brand-600">{icon}</span>
+        <span className="flex-1">{title}</span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 text-slate-400 transition-transform",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {open && (
+        <div className="border-t border-slate-100 px-3 py-3">{children}</div>
+      )}
+    </div>
+  );
 }
-
-const getLevelKeys = (items1: LevelKeysProps[]) => {
-  const key: Record<string, number> = {};
-  const func = (items2: LevelKeysProps[], level = 1) => {
-    items2.forEach((item) => {
-      if (item.key) key[item.key] = level;
-      if (item.children) func(item.children, level + 1);
-    });
-  };
-  func(items1);
-  return key;
-};
 
 const FilterSideBar = ({ title, onFilterChange }: FilterSideBarProps) => {
   const router = useRouter();
-  const slug = router.query.slug;
-  const [stateOpenKeys, setStateOpenKeys] = useState<string[]>([]);
-  const [selectedSlug, setSelectedSlug] = useState<string | undefined>(
-    undefined,
-  );
-  const [items, setItems] = useState<MenuItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [navigating, setNavigating] = useState<boolean>(false);
+  const [nodes, setNodes] = useState<CategoryNode[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [navigating, setNavigating] = useState(false);
 
-  // Filter states
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000000]);
-  const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>({});
+  const remembered = getRememberedFilters();
+  const [priceRange, setPriceRange] = useState<[number, number]>(
+    remembered.priceRange || [PRICE_MIN, PRICE_MAX]
+  );
+  const [selectedBrands, setSelectedBrands] = useState<number[]>(
+    remembered.selectedBrands || []
+  );
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>(() => ({
+    priceRange: remembered.priceRange,
+    brands: remembered.selectedBrands,
+    featured: remembered.featured,
+    isNew: remembered.isNew,
+    isBestSeller: remembered.isBestSeller,
+  }));
 
-  // find parent key
-  const findParentKey = (items: any[], slug: string): string | undefined => {
-    for (const item of items) {
-      if (item.children?.some((child: any) => child.key === slug))
-        return item.key as string;
-      if (item.children) {
-        const found = findParentKey(item.children, slug);
-        if (found) return found;
-      }
-    }
-    return undefined;
-  };
-
+  // Load categories (cached) + brands once; survive soft navigations via layout remounts sharing cache
   useEffect(() => {
-    if (!slug || !items.length) return;
-    const lastSlug = slug[slug.length - 1];
-    const parentKey = findParentKey(items, String(lastSlug));
-    if (parentKey) setStateOpenKeys([parentKey]);
-    else setStateOpenKeys([String(lastSlug)]);
-    setSelectedSlug(String(lastSlug));
-  }, [slug, items]);
-
-  useEffect(() => {
-    setSelectedSlug(router.query.slug as string | undefined);
-  }, [router.query.slug]);
-
-  const buildMenuItems = (categories: Category[]): MenuItem[] => {
-    return categories
-      .filter((cat) => cat.slug !== "tin-tuc")
-      .map((cat: any) => ({
-        key: cat.slug,
-        label: cat.name,
-        icon: <AppstoreOutlined />,
-        children: cat.children?.map((subCat: any) => ({
-          key: subCat.slug,
-          label: subCat.name,
-          icon: <FireOutlined />,
-        })),
-        onTitleClick: () => {
-          router.push(`/${cat.slug}`);
-        },
-      }));
-  };
-
-  const levelKeys = getLevelKeys(items as LevelKeysProps[]);
-
-  useEffect(() => {
-    const fetchData = async () => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
       try {
-        setLoading(true);
-        const [categoriesRes, brandsRes]: any = await Promise.all([
-          handleAPI("/api/categories", "get"),
-          handleAPI("/api/brands", "get"),
+        const [cats, brandsRes] = await Promise.all([
+          getCategories(),
+          handleAPI("/api/brands", "get") as Promise<any>,
         ]);
-
-        const filtered = categoriesRes.filter(
-          (cat: any) => cat.slug !== "san-pham",
-        );
-        const menuItems = buildMenuItems(filtered);
-        setItems(menuItems);
+        if (cancelled) return;
+        const tree = buildCategoryTree(cats);
+        setNodes(tree);
         setBrands(brandsRes?.data || []);
 
-        // Prefetch
-        filtered.forEach((cat: any) => {
-          router.prefetch(`/${cat.slug}`);
-          cat.children?.forEach((subCat: any) =>
-            router.prefetch(`/${subCat.slug}`),
-          );
+        // Prefetch category routes
+        tree.forEach((n) => {
+          router.prefetch(n.href);
+          n.children?.forEach((c) => router.prefetch(c.href));
         });
-      } catch (error) {
-        console.error("Failed to load data:", error);
+      } catch (e) {
+        console.error("Failed to load sidebar data:", e);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
+    })();
+    return () => {
+      cancelled = true;
     };
-
-    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Notify parent when filters change
+  // Push filter state up + remember across page navigations
   useEffect(() => {
-    if (onFilterChange) {
-      onFilterChange(filterOptions);
-    }
-  }, [filterOptions, onFilterChange]);
-
-  const onClick: MenuProps["onClick"] = async (e) => {
-    const findItem = (items: any[], key: string): any | undefined => {
-      for (const item of items) {
-        if (item.key === key) return item;
-        if (item.children) {
-          const found = findItem(item.children, key);
-          if (found) return found;
-        }
-      }
-      return undefined;
-    };
-
-    const clickedItem = findItem(items, e.key as string);
-    if (clickedItem) {
-      setNavigating(true);
-      await router.push(`/${clickedItem.key}`);
-      setNavigating(false);
-    }
-
-    const parentKey: any = items.find((item: any) =>
-      item.children?.some((child: any) => child.key === e.key),
-    )?.key;
-
-    setStateOpenKeys((prev: any) => {
-      const newKeys: any = new Set(prev);
-      if (parentKey) newKeys.add(parentKey);
-      newKeys.add(e.key);
-      return [...newKeys];
+    onFilterChange?.(filterOptions);
+    setRememberedFilters({
+      priceRange: priceRange,
+      selectedBrands,
+      featured: filterOptions.featured,
+      isNew: filterOptions.isNew,
+      isBestSeller: filterOptions.isBestSeller,
     });
-  };
+  }, [filterOptions, onFilterChange, priceRange, selectedBrands]);
 
-  const onOpenChange: MenuProps["onOpenChange"] = (openKeys) => {
-    const currentOpenKey = openKeys.find(
-      (key) => stateOpenKeys.indexOf(key) === -1,
-    );
-    if (currentOpenKey !== undefined) {
-      const repeatIndex = openKeys
-        .filter((key) => key !== currentOpenKey)
-        .findIndex((key) => levelKeys[key] === levelKeys[currentOpenKey]);
-      const currentLevelKey = levelKeys[currentOpenKey];
+  // Keep open/selected via CategoryTree reading router.query — no local selectedSlug drift
+  // Reset navigate flag when path settles
+  useEffect(() => {
+    setNavigating(false);
+  }, [router.asPath]);
 
-      const currentItem: any = items.filter(
-        (item) => item?.key === currentOpenKey,
-      );
-      if (
-        currentItem &&
-        currentItem?.length > 0 &&
-        currentItem[0].children.length > 0
-      ) {
-        openKeys.push(currentItem[0].children[0].key);
-      }
-
-      setStateOpenKeys(
-        openKeys
-          .filter((_, index) => index !== repeatIndex)
-          .filter((key) => levelKeys[key] <= currentLevelKey),
-      );
-    } else {
-      setStateOpenKeys(openKeys);
-    }
-  };
-
-  // Filter handlers
-  const handlePriceChange = (value: number | number[]) => {
-    const range = value as [number, number];
+  const handlePriceChange = useCallback((min: number, max: number) => {
+    const range: [number, number] = [min, max];
     setPriceRange(range);
     setFilterOptions((prev) => ({ ...prev, priceRange: range }));
-  };
+  }, []);
 
   const handleBrandChange = (brandId: number, checked: boolean) => {
-    const newBrands = checked
+    const next = checked
       ? [...selectedBrands, brandId]
       : selectedBrands.filter((id) => id !== brandId);
-    setSelectedBrands(newBrands);
-    setFilterOptions((prev) => ({ ...prev, brands: newBrands }));
+    setSelectedBrands(next);
+    setFilterOptions((prev) => ({ ...prev, brands: next }));
   };
 
   const handleStatusChange = (key: keyof FilterOptions, checked: boolean) => {
     setFilterOptions((prev) => ({ ...prev, [key]: checked }));
   };
 
-  const formatPrice = (value?: number) => {
-    if (value === undefined) return "";
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(value);
-  };
+  const priceLabel = useMemo(
+    () => ({
+      min: formatCurrency(priceRange[0]),
+      max: formatCurrency(priceRange[1]),
+    }),
+    [priceRange],
+  );
+
+  const busy = loading || navigating;
 
   return (
-    <div className={styles.filter_bar}>
-      <Title
-        level={4}
-        style={{ display: "flex", alignItems: "center", gap: 8 }}
-      >
-        {title}
-      </Title>
+    <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <h3 className="mb-3 text-base font-bold text-slate-900">{title}</h3>
 
-      {loading || navigating ? (
-        <Skeleton active paragraph={{ rows: 8 }} />
+      {busy && nodes.length === 0 ? (
+        <div className="space-y-2 py-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-10 animate-pulse rounded-lg bg-slate-100"
+            />
+          ))}
+        </div>
       ) : (
         <>
-          {/* Categories Menu */}
-          <Menu
-            mode="inline"
-            selectedKeys={selectedSlug ? [selectedSlug] : []}
-            openKeys={stateOpenKeys}
-            onOpenChange={onOpenChange}
-            onClick={onClick}
-            items={items}
+          <CategoryTree
+            nodes={nodes}
+            onNavigateStart={() => setNavigating(true)}
+            onNavigateEnd={() => setNavigating(false)}
           />
 
-          <Divider style={{ margin: "16px 0" }} />
+          <div className="my-4 h-px bg-slate-100" />
 
-          {/* Advanced Filters */}
-          <Collapse
-            defaultActiveKey={["price", "brands", "status"]}
-            ghost
-            className={styles.filter_collapse}
-          >
-            {/* Price Range Filter */}
-            <Panel
-              header={
-                <Space>
-                  <DollarOutlined style={{ color: "#fa8c16" }} />
-                  <Text strong>Khoảng giá</Text>
-                </Space>
-              }
-              key="price"
+          <div className="flex flex-col gap-2">
+            <FilterSection
+              title="Khoảng giá"
+              icon={<DollarSign className="h-4 w-4" />}
             >
-              <Space
-                direction="vertical"
-                style={{ width: "100%" }}
-                size="small"
-              >
-                <Slider
-                  range
-                  min={0}
-                  max={5000000}
-                  step={100000}
-                  value={priceRange}
-                  onChange={handlePriceChange}
-                  tooltip={{ formatter: formatPrice }}
+              <div className="space-y-3">
+                <input
+                  type="range"
+                  min={PRICE_MIN}
+                  max={PRICE_MAX}
+                  step={PRICE_STEP}
+                  value={priceRange[0]}
+                  onChange={(e) => {
+                    const v = Math.min(Number(e.target.value), priceRange[1]);
+                    handlePriceChange(v, priceRange[1]);
+                  }}
+                  className="w-full accent-brand-600"
+                  aria-label="Giá tối thiểu"
                 />
-                <div
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    {formatPrice(priceRange[0])}
-                  </Text>
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    {formatPrice(priceRange[1])}
-                  </Text>
+                <input
+                  type="range"
+                  min={PRICE_MIN}
+                  max={PRICE_MAX}
+                  step={PRICE_STEP}
+                  value={priceRange[1]}
+                  onChange={(e) => {
+                    const v = Math.max(Number(e.target.value), priceRange[0]);
+                    handlePriceChange(priceRange[0], v);
+                  }}
+                  className="w-full accent-brand-600"
+                  aria-label="Giá tối đa"
+                />
+                <div className="flex justify-between text-[11px] text-slate-500">
+                  <span>{priceLabel.min}</span>
+                  <span>{priceLabel.max}</span>
                 </div>
-              </Space>
-            </Panel>
+              </div>
+            </FilterSection>
 
-            {/* Brands Filter */}
             {brands.length > 0 && (
-              <Panel
-                header={
-                  <Space>
-                    <TagsOutlined style={{ color: "#fa8c16" }} />
-                    <Text strong>Thương hiệu</Text>
-                  </Space>
-                }
-                key="brands"
+              <FilterSection
+                title="Thương hiệu"
+                icon={<Tags className="h-4 w-4" />}
               >
-                <Space direction="vertical" size="small">
-                  {brands.slice(0, 6).map((brand) => (
-                    <Checkbox
+                <div className="flex flex-col gap-2">
+                  {brands.slice(0, 8).map((brand) => (
+                    <label
                       key={brand.id}
-                      checked={selectedBrands.includes(brand.id)}
-                      onChange={(e) =>
-                        handleBrandChange(brand.id, e.target.checked)
-                      }
+                      className="flex cursor-pointer items-center gap-2 text-sm text-slate-700"
                     >
-                      {brand.name}
-                    </Checkbox>
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                        checked={selectedBrands.includes(brand.id)}
+                        onChange={(e) =>
+                          handleBrandChange(brand.id, e.target.checked)
+                        }
+                      />
+                      <span>{brand.name}</span>
+                    </label>
                   ))}
-                </Space>
-              </Panel>
+                </div>
+              </FilterSection>
             )}
 
-            {/* Status Filter */}
-            <Panel
-              header={
-                <Space>
-                  <StarOutlined style={{ color: "#fa8c16" }} />
-                  <Text strong>Trạng thái</Text>
-                </Space>
-              }
-              key="status"
+            <FilterSection
+              title="Trạng thái"
+              icon={<Star className="h-4 w-4" />}
             >
-              <Space direction="vertical" size="small">
-                <Checkbox
-                  checked={filterOptions.featured}
-                  onChange={(e) =>
-                    handleStatusChange("featured", e.target.checked)
-                  }
-                >
-                  <Space size={4}>
-                    <ThunderboltOutlined style={{ color: "#ff4d4f" }} />
-                    <Text>Khuyến mãi</Text>
-                  </Space>
-                </Checkbox>
-                <Checkbox
-                  checked={filterOptions.isNew}
-                  onChange={(e) =>
-                    handleStatusChange("isNew", e.target.checked)
-                  }
-                >
-                  <Space size={4}>
-                    <StarOutlined style={{ color: "#52c41a" }} />
-                    <Text>Sản phẩm mới</Text>
-                  </Space>
-                </Checkbox>
-                <Checkbox
-                  checked={filterOptions.isBestSeller}
-                  onChange={(e) =>
-                    handleStatusChange("isBestSeller", e.target.checked)
-                  }
-                >
-                  <Space size={4}>
-                    <TrophyOutlined style={{ color: "#faad14" }} />
-                    <Text>Bán chạy</Text>
-                  </Space>
-                </Checkbox>
-              </Space>
-            </Panel>
-          </Collapse>
+              <div className="flex flex-col gap-2">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    checked={!!filterOptions.featured}
+                    onChange={(e) =>
+                      handleStatusChange("featured", e.target.checked)
+                    }
+                  />
+                  <Zap className="h-3.5 w-3.5 text-red-500" />
+                  <span>Khuyến mãi</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    checked={!!filterOptions.isNew}
+                    onChange={(e) =>
+                      handleStatusChange("isNew", e.target.checked)
+                    }
+                  />
+                  <Star className="h-3.5 w-3.5 text-green-600" />
+                  <span>Sản phẩm mới</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    checked={!!filterOptions.isBestSeller}
+                    onChange={(e) =>
+                      handleStatusChange("isBestSeller", e.target.checked)
+                    }
+                  />
+                  <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Bán chạy</span>
+                </label>
+              </div>
+            </FilterSection>
+          </div>
         </>
       )}
-    </div>
+    </aside>
   );
 };
 

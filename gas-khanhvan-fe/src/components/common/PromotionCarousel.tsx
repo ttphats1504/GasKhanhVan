@@ -1,4 +1,4 @@
-import { Carousel, Image } from "antd";
+import { Carousel } from "antd";
 import { useEffect, useState } from "react";
 import handleAPI from "@/apis/handleAPI";
 import styles from "../../styles/common/PromotionCarousel.module.scss";
@@ -12,13 +12,11 @@ const PromotionCarousel = () => {
       try {
         const res: any = await handleAPI("/api/banners", "get");
         if (res?.length) {
-          // Filter banners for homepage (categoryId is null or undefined)
           const homepageBanners = res.filter(
-            (banner: Banner) => !banner.categoryId
+            (banner: Banner) => !banner.categoryId,
           );
-          // Sort banners by `order` before displaying
           setBanners(
-            homepageBanners.sort((a: any, b: any) => a.order - b.order)
+            homepageBanners.sort((a: any, b: any) => a.order - b.order),
           );
         }
       } catch (error) {
@@ -29,28 +27,40 @@ const PromotionCarousel = () => {
     fetchBanners();
   }, []);
 
-  // Don't render if no banners
   if (banners.length === 0) {
     return null;
   }
 
   return (
-    <div className={styles.content}>
-      <Carousel autoplay>
-        {banners.map((banner) => (
-          <div key={banner.id}>
-            <Image
-              src={banner.image}
-              alt={`Banner ${banner.id}`}
-              preview={false}
-              className={styles.image_content}
-              width="100%"
-              height="auto"
-            />
-          </div>
-        ))}
-      </Carousel>
-    </div>
+    <section className={styles.hero} aria-label="Banner khuyến mãi">
+      <div className={styles.frame}>
+        <div className={styles.content}>
+          {/*
+            adaptiveHeight: slide height = image natural height (width 100%).
+            No fixed frame / object-fit cover → full banner content visible.
+          */}
+          <Carousel
+            autoplay
+            autoplaySpeed={5000}
+            effect="fade"
+            dots
+            draggable
+            adaptiveHeight
+          >
+            {banners.map((banner) => (
+              <div key={banner.id} className={styles.slide}>
+                <img
+                  src={banner.image}
+                  alt={`Banner ${banner.id}`}
+                  className={styles.image_content}
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </Carousel>
+        </div>
+      </div>
+    </section>
   );
 };
 

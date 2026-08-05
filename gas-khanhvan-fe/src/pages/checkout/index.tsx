@@ -15,7 +15,7 @@ import {
   Image,
 } from "antd";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import handleAPI from "@/apis/handleAPI";
 import formatCurrency from "@/utils/formatCurrency";
 
@@ -32,8 +32,21 @@ export default function CheckoutPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const { items, totalAmount } = useAppSelector((state) => state.cart);
+
+  // Avoid router.push during SSR/prerender (empty cart on server)
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (items.length === 0) {
+      router.replace("/gio-hang");
+    }
+  }, [mounted, items.length, router]);
 
   const handleSubmit = async (values: CheckoutForm) => {
     if (items.length === 0) {
@@ -66,9 +79,14 @@ export default function CheckoutPage() {
     }
   };
 
-  if (items.length === 0) {
-    router.push("/gio-hang");
-    return null;
+  if (!mounted || items.length === 0) {
+    return (
+      <MainLayout>
+        <div style={{ padding: 40, textAlign: "center" }}>
+          <Text type="secondary">Đang chuyển hướng…</Text>
+        </div>
+      </MainLayout>
+    );
   }
 
   return (
@@ -88,9 +106,7 @@ export default function CheckoutPage() {
                 <Form.Item
                   name="customer_name"
                   label="Họ và tên"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập họ tên!" },
-                  ]}
+                  rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
                 >
                   <Input placeholder="Nhập họ và tên" />
                 </Form.Item>
@@ -116,7 +132,10 @@ export default function CheckoutPage() {
                     { required: true, message: "Vui lòng nhập địa chỉ!" },
                   ]}
                 >
-                  <Input.TextArea rows={3} placeholder="Nhập địa chỉ giao hàng" />
+                  <Input.TextArea
+                    rows={3}
+                    placeholder="Nhập địa chỉ giao hàng"
+                  />
                 </Form.Item>
 
                 <Button
@@ -172,4 +191,3 @@ export default function CheckoutPage() {
     </MainLayout>
   );
 }
-

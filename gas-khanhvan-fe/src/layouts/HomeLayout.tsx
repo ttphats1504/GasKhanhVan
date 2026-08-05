@@ -1,67 +1,52 @@
-import Navbar from '@/components/common/Navbar'
-import React, {ReactNode, useEffect, useState} from 'react'
-import HeadTag from '@/components/home/HeadTag'
-
-import styles from '../styles/home/Home.module.scss'
-import {Layout} from 'antd'
-import Footer from '@/components/common/Footer'
-import SearchHeader from '@/components/common/SearchHeader'
-import ContactSection from '@/components/common/ContactSection'
-import BrandsCarousel from '@/components/common/BrandsCarousel'
-import Brand from '@/models/Brand'
-import handleAPI from '@/apis/handleAPI'
-import Container from '@/components/common/Container'
+import Navbar from "@/components/common/Navbar";
+import React, { ReactNode, useEffect, useState } from "react";
+import HeadTag from "@/components/home/HeadTag";
+import Footer from "@/components/common/Footer";
+import SearchHeader from "@/components/common/SearchHeader";
+import ContactSection from "@/components/common/ContactSection";
+import BrandsCarousel from "@/components/common/BrandsCarousel";
+import Brand from "@/models/Brand";
+import handleAPI from "@/apis/handleAPI";
+import Container from "@/components/common/Container";
 
 type HomeLayoutProps = {
-  children: ReactNode
-}
-const {Content} = Layout
+  children: ReactNode;
+};
 
-export default function HomeLayout({children}: HomeLayoutProps) {
-  const [isMobile, setIsMobile] = useState(false)
-  const [brands, setBrands] = useState<Brand[]>([])
-  const [selectedBrand, setSelectedBrand] = useState<number | null>(null)
-  // 🔹 Detect screen size
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+/** No Ant Layout — avoids gray side gutters */
+export default function HomeLayout({ children }: HomeLayoutProps) {
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        const res: any = await handleAPI('/api/brands', 'get')
-        setBrands(res?.data)
+        const res: any = await handleAPI("/api/brands", "get");
+        setBrands(res?.data || []);
       } catch (error) {
-        console.error(error)
+        console.error(error);
       }
-    }
+    };
+    fetchBrands();
+  }, []);
 
-    fetchBrands()
-  }, [])
   return (
-    <Layout>
+    <div className="min-h-screen bg-white text-slate-900">
       <HeadTag />
       <SearchHeader />
       <Navbar />
-      <Content className={isMobile ? `${styles.container_home_mobile}` : styles.container_home}>
-        <main>{children}</main>
-      </Content>
-      <Container>
-        {brands.length > 0 && (
+      <main className="w-full bg-white">{children}</main>
+      {brands.length > 0 && (
+        <Container className="py-4 md:py-6">
           <BrandsCarousel
             brands={brands}
             onSelect={(brandId) => setSelectedBrand(brandId)}
             selectedBrand={selectedBrand}
           />
-        )}
-      </Container>
+        </Container>
+      )}
       <ContactSection />
       <Footer />
-    </Layout>
-  )
+    </div>
+  );
 }
