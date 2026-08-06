@@ -227,6 +227,87 @@
   }
 }
 
+/* ── Creative CSS motion (no JS cost) ─────────────────────────── */
+@layer utilities {
+  /* Staggered fade-up on grid children — pure CSS nth-child */
+  .stagger-fade > * {
+    animation: fade-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-fade > *:nth-child(1) {
+    animation-delay: 0.02s;
+  }
+  .stagger-fade > *:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .stagger-fade > *:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .stagger-fade > *:nth-child(4) {
+    animation-delay: 0.14s;
+  }
+  .stagger-fade > *:nth-child(5) {
+    animation-delay: 0.18s;
+  }
+  .stagger-fade > *:nth-child(6) {
+    animation-delay: 0.22s;
+  }
+  .stagger-fade > *:nth-child(7) {
+    animation-delay: 0.26s;
+  }
+  .stagger-fade > *:nth-child(8) {
+    animation-delay: 0.3s;
+  }
+  .stagger-fade > *:nth-child(9) {
+    animation-delay: 0.34s;
+  }
+  .stagger-fade > *:nth-child(10) {
+    animation-delay: 0.38s;
+  }
+  .stagger-fade > *:nth-child(11) {
+    animation-delay: 0.42s;
+  }
+  .stagger-fade > *:nth-child(12) {
+    animation-delay: 0.46s;
+  }
+
+  /* Sale badge gradient drift */
+  .badge-shine {
+    background-size: 200% 200%;
+    background-image: linear-gradient(
+      120deg,
+      #f43f5e 0%,
+      #f97316 40%,
+      #fb923c 55%,
+      #f43f5e 100%
+    );
+  }
+
+  /* Card hover light sweep (pseudo, GPU translateX only) */
+  .card-shine {
+    position: relative;
+    isolation: isolate;
+  }
+  .card-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 60%
+    );
+    transform: translateX(-120%) skewX(-16deg);
+    opacity: 0;
+  }
+  .card-shine:hover::after {
+    animation: shine-sweep 0.75s ease forwards;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -234,6 +315,13 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .stagger-fade > *,
+  .card-shine::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

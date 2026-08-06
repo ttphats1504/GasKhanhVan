@@ -87,7 +87,9 @@ const BlogDetailPage = () => {
       <CategoryLayout>
         <PageHero title="Không tìm thấy" crumbs={crumbs} />
         <Container className="py-16 text-center">
-          <p className="text-lg font-bold text-slate-900">Không tìm thấy bài viết</p>
+          <p className="text-lg font-bold text-slate-900">
+            Không tìm thấy bài viết
+          </p>
           <Link
             href="/tin-tuc"
             className="mt-4 inline-flex text-sm font-semibold text-brand-700 hover:underline"
@@ -116,16 +118,18 @@ const BlogDetailPage = () => {
                 {new Date(blog.createdAt).toLocaleDateString("vi-VN")}
               </span>
               {blog.author && (
-                <span className="font-medium text-slate-600">{blog.author}</span>
+                <span className="font-medium text-slate-600">
+                  {blog.author}
+                </span>
               )}
             </div>
 
             {blog.thumbnail && (
-              <div className="mb-6 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
+              <div className="mb-6 overflow-hidden rounded-2xl border border-slate-100 bg-white">
                 <img
                   src={blog.thumbnail}
                   alt={blog.title}
-                  className="max-h-[420px] w-full object-cover"
+                  className="mx-auto max-h-[480px] w-full object-contain object-center"
                 />
               </div>
             )}
@@ -148,7 +152,9 @@ const BlogDetailPage = () => {
               </h3>
               <ul className="mt-3 space-y-0 divide-y divide-slate-100">
                 {latest.length === 0 ? (
-                  <li className="py-4 text-sm text-slate-500">Chưa có bài khác.</li>
+                  <li className="py-4 text-sm text-slate-500">
+                    Chưa có bài khác.
+                  </li>
                 ) : (
                   latest.map((b) => (
                     <li key={b.id}>
@@ -156,12 +162,12 @@ const BlogDetailPage = () => {
                         href={"/tin-tuc/" + b.slug}
                         className="group flex gap-3 py-3"
                       >
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-white">
                           {b.thumbnail ? (
                             <img
                               src={b.thumbnail}
                               alt=""
-                              className="h-full w-full object-cover"
+                              className="h-full w-full object-contain object-center"
                             />
                           ) : null}
                         </div>

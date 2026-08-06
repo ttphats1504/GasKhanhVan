@@ -1,9 +1,12 @@
+"use client";
+
 import Container from "../common/Container";
 import ProductCard from "../common/ProductCard";
 import handleAPI from "@/apis/handleAPI";
 import { useEffect, useState } from "react";
 import Product from "@/models/Product";
 import { cn } from "@/lib/utils";
+import { FadeIn, Stagger, StaggerItem } from "@/components/motion/MotionBits";
 
 type ProductSectionProps = {
   title: string;
@@ -17,7 +20,7 @@ const fetchProductDatas = async (
   limit = 6,
   categoryId?: number,
   brandId?: number,
-  isFeatured?: boolean
+  isFeatured?: boolean,
 ) => {
   let api = "/api/products?page=" + page + "&limit=" + limit;
   if (categoryId) api += "&typeId=" + categoryId;
@@ -69,7 +72,7 @@ export default function ProductSection({
         limit,
         categoryId,
         brandId,
-        isFeatured
+        isFeatured,
       );
       if (!cancelled && res) {
         setProducts(res.data || []);
@@ -91,23 +94,31 @@ export default function ProductSection({
   const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 
   return (
-    <section className="bg-white py-4 md:py-5">
+    <section className="border-t border-slate-100/80 bg-white py-5 first:border-t-0 md:py-6">
       <Container>
-        <h3 className="section-title mb-3 md:mb-4">{title}</h3>
+        <FadeIn y={10}>
+          <h3 className="section-title mb-3.5 md:mb-4">{title}</h3>
+        </FadeIn>
 
-        <div
+        <Stagger
           className={cn(
             "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3",
-            "md:grid-cols-4 md:gap-4 lg:grid-cols-4 xl:grid-cols-6"
+            "md:grid-cols-4 md:gap-4 lg:grid-cols-4 xl:grid-cols-6",
           )}
+          stagger={0.04}
         >
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <StaggerItem key={product.id}>
+              <ProductCard product={product} />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
         {totalItems > limit && (
-          <div className="mt-5 flex items-center justify-center gap-2">
+          <FadeIn
+            className="mt-5 flex items-center justify-center gap-2"
+            delay={0.05}
+          >
             <button
               type="button"
               disabled={page <= 1}
@@ -127,7 +138,7 @@ export default function ProductSection({
             >
               Sau
             </button>
-          </div>
+          </FadeIn>
         )}
       </Container>
     </section>

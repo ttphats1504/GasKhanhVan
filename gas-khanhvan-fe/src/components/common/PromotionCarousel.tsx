@@ -1,8 +1,11 @@
+"use client";
+
 import { Carousel } from "antd";
 import { useEffect, useState } from "react";
 import handleAPI from "@/apis/handleAPI";
 import styles from "../../styles/common/PromotionCarousel.module.scss";
 import Banner from "@/models/Banner";
+import { FadeIn } from "@/components/motion/MotionBits";
 
 const PromotionCarousel = () => {
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -32,8 +35,8 @@ const PromotionCarousel = () => {
   }
 
   return (
-    <section className={styles.hero} aria-label="Banner khuyến mãi">
-      <div className={styles.frame}>
+    <FadeIn as="section" y={10} className={styles.hero}>
+      <div className={styles.frame} aria-label="Banner khuyến mãi">
         <div className={styles.content}>
           {/*
             adaptiveHeight: slide height = image natural height (width 100%).
@@ -60,7 +63,7 @@ const PromotionCarousel = () => {
           </Carousel>
         </div>
       </div>
-    </section>
+    </FadeIn>
   );
 };
 

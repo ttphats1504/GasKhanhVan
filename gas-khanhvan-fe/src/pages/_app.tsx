@@ -11,10 +11,18 @@ import { StyleProvider } from "@ant-design/cssinjs";
 import FloatButtons from "@/components/common/FloatButtons";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import { useRouter } from "next/router";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { store } from "@/redux/store";
 import { hydrateCart } from "@/redux/slices/cartSlice";
+import {
+  absoluteUrl,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_KEYWORDS,
+  SITE_NAME,
+  SITE_NAME_FULL,
+  SITE_URL,
+} from "@/lib/seo";
 
 const beVietnam = Be_Vietnam_Pro({
   weight: ["400", "500", "600", "700", "800"],
@@ -80,31 +88,52 @@ export default function App({ Component, pageProps }: AppProps) {
     store.dispatch(hydrateCart());
   }, []);
 
-  useLayoutEffect(() => {
+  // Backup scroll-top (client only). Primary handler is SmoothScrollProvider + Lenis.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.__lenis?.scrollTo(0, { immediate: true });
+    } catch {
+      /* ignore */
+    }
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }, 50);
-
-    return () => clearTimeout(timer);
   }, [router.asPath]);
 
   return (
     <Provider store={store}>
       <DefaultSeo
-        title="Đại lý phân phối gas các quận tại cửa hàng gas Khánh Vân - Đại lý Gas Quận 7, Gas Quận 7 Uy Tín Và Chất Lượng"
-        description="Cửa hàng Gas, Đại lý Gas Quận 7 tại TP.HCM cùng đội ngũ chuyên nghiệp. Gas Quận 7 Giá Rẻ, Uy Tín Và Chất Lượng. Chúng tôi cung cấp dịch vụ giao Gas Khánh Vân và lắp đặt miễn phí. Các phụ kiện về Gas gọi là có."
+        defaultTitle={SITE_NAME_FULL}
+        titleTemplate={`%s | ${SITE_NAME}`}
+        description={DEFAULT_DESCRIPTION}
+        canonical={SITE_URL + "/"}
+        additionalMetaTags={[
+          { name: "keywords", content: DEFAULT_KEYWORDS },
+          { name: "geo.region", content: "VN-SG" },
+          { name: "geo.placename", content: "Quận 7, Hồ Chí Minh" },
+          { name: "format-detection", content: "telephone=yes" },
+        ]}
         openGraph={{
           type: "website",
           locale: "vi_VN",
-          url: "https://gaskhanhvanquan7.vercel.app/",
-          siteName: "Cửa Hàng Gas Khánh Vân - Đại lý Gas Quận 7, Gas Quận 7",
+          url: SITE_URL + "/",
+          siteName: SITE_NAME,
+          title: SITE_NAME_FULL,
+          description: DEFAULT_DESCRIPTION,
+          images: [
+            {
+              url: absoluteUrl("/og-default.jpg"),
+              width: 1200,
+              height: 630,
+              alt: SITE_NAME_FULL,
+            },
+          ],
         }}
+        twitter={{
+          cardType: "summary_large_image",
+        }}
+        additionalLinkTags={[{ rel: "icon", href: "/favicon.ico" }]}
       />
       <StyleProvider hashPriority="high">
         <ConfigProvider theme={antdTheme}>

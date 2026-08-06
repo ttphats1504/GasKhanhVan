@@ -1,3 +1,5 @@
+"use client";
+
 import Container from "../common/Container";
 import ProductCard from "../common/ProductCard";
 import handleAPI from "@/apis/handleAPI";
@@ -7,6 +9,7 @@ import { useRouter } from "next/router";
 import { Clock, ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FadeIn, Stagger, StaggerItem } from "@/components/motion/MotionBits";
 
 const useCountdown = () => {
   const [timeLeft, setTimeLeft] = useState({
@@ -88,7 +91,7 @@ export default function FeaturedSection() {
   return (
     <section className="bg-slate-50/70 py-5 md:py-7">
       <Container>
-        <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+        <FadeIn className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
               Ưu đãi
@@ -101,27 +104,33 @@ export default function FeaturedSection() {
               Giá sốc · Số lượng có hạn
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 self-start rounded-lg bg-slate-900 px-3 py-2 text-white">
-            <Clock className="h-4 w-4" />
-            <span className="font-mono text-sm font-bold tabular-nums">
-              {pad(timeLeft.hours)}:{pad(timeLeft.minutes)}:
+          <div className="inline-flex items-center gap-2 self-start rounded-lg bg-slate-900 px-3 py-2 text-white motion-safe:animate-ring-glow">
+            <Clock className="h-4 w-4 shrink-0 text-brand-400 motion-safe:animate-pulse-soft" />
+            <span className="font-mono text-sm font-bold tabular-nums tracking-wide">
+              {pad(timeLeft.hours)}
+              <span className="mx-0.5 animate-pulse text-brand-400">:</span>
+              {pad(timeLeft.minutes)}
+              <span className="mx-0.5 animate-pulse text-brand-400">:</span>
               {pad(timeLeft.seconds)}
             </span>
           </div>
-        </div>
+        </FadeIn>
 
-        <div
+        <Stagger
           className={cn(
             "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3",
             "md:grid-cols-4 md:gap-4 xl:grid-cols-6",
           )}
+          stagger={0.045}
         >
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <StaggerItem key={product.id}>
+              <ProductCard product={product} />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
-        <div className="mt-5 flex justify-center md:mt-6">
+        <FadeIn className="mt-5 flex justify-center md:mt-6" delay={0.08}>
           <Button
             onClick={() => {
               window.scrollTo(0, 0);
@@ -132,7 +141,7 @@ export default function FeaturedSection() {
             Xem tất cả khuyến mãi
             <ArrowRight className="h-4 w-4" />
           </Button>
-        </div>
+        </FadeIn>
       </Container>
     </section>
   );

@@ -173,6 +173,42 @@ const config: Config = {
           "0%, 100%": { backgroundPosition: "0% 50%" },
           "50%": { backgroundPosition: "100% 50%" },
         },
+        "fade-up": {
+          "0%": {
+            opacity: "0",
+            transform: "translate3d(0, var(--fade-y, 10px), 0)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translate3d(0, 0, 0)",
+          },
+        },
+        "pop-in": {
+          "0%": {
+            opacity: "0",
+            transform: "scale(0.72)",
+          },
+          "70%": {
+            opacity: "1",
+            transform: "scale(1.06)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "scale(1)",
+          },
+        },
+        "ring-glow": {
+          "0%, 100%": {
+            boxShadow: "0 0 0 0 rgba(249, 115, 22, 0)",
+          },
+          "50%": {
+            boxShadow: "0 0 0 6px rgba(249, 115, 22, 0.18)",
+          },
+        },
+        "badge-shimmer": {
+          "0%": { backgroundPosition: "0% 50%" },
+          "100%": { backgroundPosition: "200% 50%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -182,6 +218,10 @@ const config: Config = {
         float: "float 5s ease-in-out infinite",
         "pulse-soft": "pulse-soft 2s ease-in-out infinite",
         "gradient-x": "gradient-x 4s ease infinite",
+        "fade-up": "fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "pop-in": "pop-in 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both",
+        "ring-glow": "ring-glow 2.2s ease-in-out infinite",
+        "badge-shimmer": "badge-shimmer 2.8s linear infinite",
       },
       transitionTimingFunction: {
         spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",

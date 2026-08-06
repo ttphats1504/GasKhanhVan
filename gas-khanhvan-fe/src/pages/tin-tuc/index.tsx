@@ -10,7 +10,10 @@ import FilterSideBar from "@/components/common/FilterSidebar";
 import { cn } from "@/lib/utils";
 
 function stripHtml(html: string) {
-  return (html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return (html || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export default function BlogPage() {
@@ -41,10 +44,7 @@ export default function BlogPage() {
     <CategoryLayout>
       <PageHero
         title="Tin tức"
-        crumbs={[
-          { label: "Trang chủ", href: "/" },
-          { label: "Tin tức" },
-        ]}
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tin tức" }]}
       />
 
       <Container className="py-6 md:py-8">
@@ -65,7 +65,7 @@ export default function BlogPage() {
                     key={i}
                     className="overflow-hidden rounded-2xl border border-slate-100"
                   >
-                    <div className="aspect-[16/10] animate-pulse bg-slate-100" />
+                    <div className="aspect-[4/3] animate-pulse bg-slate-100" />
                     <div className="space-y-2 p-4">
                       <div className="h-4 w-4/5 animate-pulse rounded bg-slate-100" />
                       <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
@@ -91,12 +91,14 @@ export default function BlogPage() {
                         "transition-shadow hover:shadow-md hover:shadow-slate-900/5",
                       )}
                     >
-                      <div className="aspect-[16/10] overflow-hidden bg-slate-50">
+                      {/* contain = show full banner content (no crop) */}
+                      <div className="relative aspect-[4/3] overflow-hidden bg-white">
                         {blog.thumbnail ? (
                           <img
                             src={blog.thumbnail}
                             alt={blog.title}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                            loading="lazy"
                           />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-400">
@@ -104,7 +106,7 @@ export default function BlogPage() {
                           </div>
                         )}
                       </div>
-                      <div className="flex flex-1 flex-col p-4">
+                      <div className="flex flex-1 flex-col border-t border-slate-100 p-4">
                         <h3 className="m-0 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 group-hover:text-brand-700">
                           {blog.title}
                         </h3>
@@ -119,7 +121,9 @@ export default function BlogPage() {
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
-                            {new Date(blog.createdAt).toLocaleDateString("vi-VN")}
+                            {new Date(blog.createdAt).toLocaleDateString(
+                              "vi-VN",
+                            )}
                           </span>
                         </div>
                       </div>

@@ -5,7 +5,6 @@ import Product from "@/models/Product";
 import formatCurrency from "@/utils/formatCurrency";
 import { useRouter } from "next/router";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 
 interface ProductCardProps {
   product: Product;
@@ -24,7 +23,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
         )
       : 0;
 
-  const go = () => router.push("/san-pham/" + product.slug);
+  const go = () => {
+    void router.push("/san-pham/" + product.slug);
+  };
 
   return (
     <article
@@ -33,27 +34,32 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
       onClick={go}
       onKeyDown={(e) => e.key === "Enter" && go()}
       className={cn(
-        /* overflow-hidden clips media (khung vàng trong ảnh) to same radius as card border */
-        "group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors duration-150",
-        "hover:border-slate-300 active:bg-slate-50",
+        "card-shine group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white",
+        "transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform",
+        "hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift",
+        "active:translate-y-0 active:scale-[0.99] active:bg-slate-50",
+        "motion-reduce:transform-none motion-reduce:transition-none",
         className,
       )}
     >
-      {/* Media flush to card edges — no inset padding so gold frame matches border */}
-      <div className="relative aspect-square overflow-hidden bg-white">
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-b from-slate-50/80 to-white">
         {discountPercent > 0 && (
-          <Badge
-            variant="sale"
-            className="absolute left-0 top-2.5 z-[1] rounded-l-none rounded-r-md px-2.5 py-1 shadow-sm"
+          <span
+            className={cn(
+              "badge-shine absolute right-2 top-2 z-[1] inline-flex items-center",
+              "rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-tight text-white",
+              "shadow-md shadow-rose-500/25 ring-2 ring-white/90",
+              "motion-safe:animate-badge-shimmer motion-safe:animate-pop-in",
+            )}
+            aria-label={`Giảm ${discountPercent}%`}
           >
             -{discountPercent}%
-          </Badge>
+          </span>
         )}
         <img
           src={product?.image}
           alt={product.name}
-          /* contain = full gold frame visible; no padding = flush to card clip */
-          className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
+          className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.05] group-active:scale-100 motion-reduce:transition-none"
           loading="lazy"
         />
       </div>
