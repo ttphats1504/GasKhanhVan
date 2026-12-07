@@ -340,18 +340,15 @@ const ProductDetail = () => {
                   {product.name}
                 </h1>
                 <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
-                  <span className="inline-flex items-center gap-0.5 text-amber-500">
+                  <span aria-hidden="true" className="inline-flex items-center gap-0.5 text-amber-500">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
-                        className={cn(
-                          "h-3.5 w-3.5",
-                          i < 4 ? "fill-amber-400" : "",
-                        )}
+                        className="h-3.5 w-3.5 fill-amber-400"
                       />
                     ))}
                   </span>
-                  <span>4.5</span>
+                  <span>5/5<span className="sr-only"> sao</span></span>
                 </div>
 
                 <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
