@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { AnimationItem } from "lottie-web";
+import SantaGiftFlight from "@/components/home/SantaGiftFlight";
 import styles from "@/styles/home/ChristmasDecoration.module.scss";
 
 const mode = process.env.NEXT_PUBLIC_CHRISTMAS_DECORATION;
@@ -53,6 +54,7 @@ export default function ChristmasDecoration() {
         animation = lottie.loadAnimation({
           container,
           renderer: "svg",
+          rendererSettings: { preserveAspectRatio: "xMidYMid slice" },
           animationData,
           autoplay: true,
           loop: false,
@@ -76,6 +78,7 @@ export default function ChristmasDecoration() {
   return (
     <div className={styles.banner}>
       <div className={styles.snow} aria-hidden="true" />
+      <div ref={animationContainer} className={styles.animation} aria-hidden="true" />
       <div className={styles.scene}>
         <Image
           className={styles.figure}
@@ -83,21 +86,19 @@ export default function ChristmasDecoration() {
           alt=""
           width={384}
           height={256}
-          sizes="(max-width: 480px) 25vw, 180px"
+          sizes="(max-width: 480px) 42px, 72px"
         />
-        <div>
-          <div ref={animationContainer} className={styles.animation} aria-hidden="true" />
-          <p className={styles.greeting}>Giáng sinh an lành</p>
-        </div>
+        <p className={styles.greeting}>Giáng sinh an lành</p>
         <Image
           className={`${styles.figure} ${styles.reindeer}`}
           src="/christmas/reindeer-and-gifts.png"
           alt=""
           width={384}
           height={256}
-          sizes="(max-width: 480px) 25vw, 180px"
+          sizes="(max-width: 480px) 42px, 72px"
         />
       </div>
+      <SantaGiftFlight />
     </div>
   );
 }
