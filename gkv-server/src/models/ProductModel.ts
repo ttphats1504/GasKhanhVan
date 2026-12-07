@@ -60,8 +60,8 @@ Product.init(
     },
     stock: {type: DataTypes.INTEGER, allowNull: false},
     image: {type: DataTypes.TEXT, allowNull: true},
-    description: {type: DataTypes.TEXT, allowNull: false},
-    description2: {type: DataTypes.TEXT, allowNull: true},
+    description: {type: DataTypes.TEXT('long'), allowNull: false},
+    description2: {type: DataTypes.TEXT('long'), allowNull: true},
     createdAt: {type: DataTypes.DATE, defaultValue: DataTypes.NOW},
     slug: {
       type: DataTypes.STRING,

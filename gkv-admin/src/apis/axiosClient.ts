@@ -31,7 +31,7 @@ axiosClient.interceptors.response.use(
   },
   (error) => {
     const {response} = error
-    return Promise.reject(response.data)
+    return Promise.reject(response?.data && typeof response.data === 'object' ? response.data : error)
   }
 )
 

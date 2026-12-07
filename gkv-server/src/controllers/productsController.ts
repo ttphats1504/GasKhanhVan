@@ -208,7 +208,13 @@ export const updateProduct = async (req: Request, res: Response) => {
     await existing.update({...req.body, image: imageUrl, ...(slug && {slug})})
     res.status(200).json(existing)
   } catch (err) {
-    res.status(500).json({error: (err as Error).message})
+    const error = err as Error & {code?: string; parent?: {code?: string}}
+    console.error('Product update failed', {
+      productId: req.params.id,
+      name: error.name,
+      code: error.parent?.code ?? error.code,
+    })
+    res.status(500).json({error: error.message})
   }
 }
 

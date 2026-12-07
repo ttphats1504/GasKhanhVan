@@ -10,17 +10,17 @@ import {
   deleteProduct,
   askGemini,
 } from '../controllers/productsController'
-import upload from '../utils/multer'
+import {uploadProduct} from '../utils/multer'
 
 const router = express.Router()
 
-router.post('/', upload.single('image'), addProduct)
+router.post('/', uploadProduct.single('image'), addProduct)
 router.get('/', getAllProducts)
 router.get('/:id', getProductById)
 router.get('/:name', getProductByName)
 router.get('/slug/:slug', getProductBySlug)
 router.patch('/:id/featured', setFeatured)
-router.put('/:id', upload.single('image'), updateProduct)
+router.put('/:id', uploadProduct.single('image'), updateProduct)
 router.delete('/:id', deleteProduct)
 router.post('/ask-ai', askGemini)
 
