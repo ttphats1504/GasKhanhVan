@@ -8,6 +8,7 @@ import BrandsCarousel from "@/components/common/BrandsCarousel";
 import Brand from "@/models/Brand";
 import handleAPI from "@/apis/handleAPI";
 import Container from "@/components/common/Container";
+import ChristmasDecoration from "@/components/home/ChristmasDecoration";
 
 type HomeLayoutProps = {
   children: ReactNode;
@@ -35,6 +36,7 @@ export default function HomeLayout({ children }: HomeLayoutProps) {
       <HeadTag />
       <SearchHeader />
       <Navbar />
+      <ChristmasDecoration />
       <main className="w-full bg-white">{children}</main>
       {brands.length > 0 && (
         <Container className="py-4 md:py-6">

@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async rewrites() {
+    return [
+      {
+        source: "/christmas/animation.json",
+        destination: "https://lottie.host/6ad22bf1-b3db-43cb-af77-9a1637bf95cb/OyGCOquzMz.json",
+      },
+    ];
+  },
   experimental: {
     scrollRestoration: false,
   },
