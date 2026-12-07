@@ -67,9 +67,11 @@
 .gift {
   position: absolute;
   right: 9px;
-  bottom: 6px;
+  bottom: 0;
   left: 9px;
-  height: 44px;
+  height: 50px;
+  display: grid;
+  place-items: end center;
   padding: 0;
   border: 0;
   border-radius: 0.55rem;
@@ -77,9 +79,49 @@
   cursor: pointer;
   pointer-events: auto;
 
+  span {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #215344;
+    color: #fff5dc;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  &:hover span {
+    background: #713248;
+  }
+
   &:focus-visible {
     outline: 3px solid #1d5141;
     outline-offset: 1px;
+  }
+}
+
+.dismiss {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff8e9;
+  color: #345247;
+  box-shadow: 0 2px 6px #153c3530;
+  cursor: pointer;
+  pointer-events: auto;
+
+  &:hover {
+    background: #f7e4be;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1d5141;
+    outline-offset: 2px;
   }
 }
 
@@ -177,7 +219,8 @@
   }
 
   .artwork,
-  .gift {
+  .gift,
+  .dismiss {
     animation: reveal 850ms steps(1, end) both;
   }
 }
