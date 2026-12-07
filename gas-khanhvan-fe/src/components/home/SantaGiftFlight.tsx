@@ -115,7 +115,7 @@ export default function SantaGiftFlight() {
         <h2 id="christmas-wish-title">Giáng sinh an lành!</h2>
         <p id="christmas-wish-text">{wishIndex !== undefined && wishes[wishIndex]}</p>
         <form method="dialog">
-          <button type="submit">Đóng lời chúc</button>
+          <button type="submit">Cảm ơn ông già Noel!</button>
         </form>
       </dialog>
     </>,
