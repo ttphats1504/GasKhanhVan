@@ -15,6 +15,8 @@ const wishes = [
 export default function SantaGiftFlight() {
   const [flying, setFlying] = useState(false);
   const [wish, setWish] = useState<string>();
+  const [animateArtwork, setAnimateArtwork] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,10 @@ export default function SantaGiftFlight() {
     const start = 350;
     const timers = [
       window.setTimeout(() => setFlying(true), start),
-      window.setTimeout(() => setWish(nextWish), start + flightDuration * releaseAt),
+      window.setTimeout(() => {
+        setWish(nextWish);
+        setAnimateArtwork(true);
+      }, start + flightDuration * releaseAt),
       window.setTimeout(() => setFlying(false), start + flightDuration),
     ];
     return () => timers.forEach((timer) => window.clearTimeout(timer));
@@ -49,24 +54,37 @@ export default function SantaGiftFlight() {
             <Image src="/christmas/santa-sleigh.png" alt="" width={560} height={280} sizes="(max-width: 600px) 38vw, 320px" loading="eager" />
           </div>
         )}
-        <div className={styles.corner}>
-          <div className={styles.tree} aria-hidden="true">
-            <span className={styles.star} />
-            <span className={styles.branches} />
-            <span className={styles.trunk} />
-          </div>
-          {wish && (
+        {wish && (
+          <div className={styles.corner}>
+            {animateArtwork && (
+              <span className={styles.fallingGift} aria-hidden="true" />
+            )}
+            <div className={styles.artwork} aria-hidden="true">
+              <Image src="/christmas/tree-and-gifts.png" alt="" width={150} height={150} />
+              {animateArtwork && (
+                <video
+                  className={videoReady ? styles.videoReady : undefined}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  src="/christmas/tree-and-gifts.webm"
+                  onTimeUpdate={({ currentTarget }) => {
+                    setVideoReady(currentTarget.currentTime >= 1.65);
+                  }}
+                  onError={() => setVideoReady(false)}
+                />
+              )}
+            </div>
             <button
               type="button"
               className={styles.gift}
               aria-label="Mở quà Giáng sinh"
               title="Mở quà Giáng sinh"
               onClick={() => dialog.current?.showModal()}
-            >
-              <span className={styles.box} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+            />
+          </div>
+        )}
       </div>
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="christmas-wish-title">
         <Image src="/christmas/snowman-and-gifts.png" alt="" width={120} height={80} />

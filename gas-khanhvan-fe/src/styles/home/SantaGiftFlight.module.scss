@@ -1,6 +1,7 @@
 .overlay {
   --corner-left: max(12px, env(safe-area-inset-left));
   --corner-bottom: max(12px, env(safe-area-inset-bottom));
+  --corner-size: 112px;
   --flight-top: 28dvh;
   position: fixed;
   z-index: 5;
@@ -27,58 +28,47 @@
   position: absolute;
   bottom: var(--corner-bottom);
   left: var(--corner-left);
-  width: 88px;
-  height: 96px;
+  width: var(--corner-size);
+  height: var(--corner-size);
 }
 
-.tree {
+.artwork {
   position: absolute;
-  inset: 0 16px 5px 0;
+  inset: 0;
   filter: drop-shadow(0 3px 4px #153c3555);
+
+  img,
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  video {
+    visibility: hidden;
+  }
+
+  .videoReady {
+    visibility: visible;
+  }
+
+  &:has(.videoReady) img {
+    visibility: hidden;
+  }
 }
 
-.star {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: calc(50% - 9px);
-  width: 18px;
-  height: 18px;
-  background: linear-gradient(135deg, #fff1bd, #efb74d 70%);
-  clip-path: polygon(50% 0, 62% 34%, 100% 37%, 71% 61%, 80% 100%, 50% 78%, 20% 100%, 29% 61%, 0 37%, 38% 34%);
-}
-
-.branches {
-  position: absolute;
-  z-index: 1;
-  inset: 10px 0 10px;
-  background:
-    radial-gradient(circle at 46% 24%, #fff3ca 0 2px, transparent 3px),
-    radial-gradient(circle at 60% 43%, #f3bb68 0 2px, transparent 3px),
-    radial-gradient(circle at 33% 61%, #df7668 0 3px, transparent 4px),
-    radial-gradient(circle at 67% 75%, #fff3ca 0 2px, transparent 3px),
-    radial-gradient(circle at 43% 88%, #e9a451 0 2px, transparent 3px),
-    linear-gradient(152deg, #4b8b74, #27705a 53%, #154437);
-  clip-path: polygon(50% 0, 73% 36%, 65% 37%, 86% 65%, 76% 66%, 100% 95%, 82% 100%, 64% 97%, 50% 100%, 35% 97%, 18% 100%, 0 95%, 24% 66%, 14% 65%, 35% 37%, 27% 36%);
-}
-
-.trunk {
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - 7px);
-  width: 14px;
-  height: 16px;
-  border-radius: 0 0 3px 3px;
-  background: #855039;
+.corner:has(.gift:hover) .artwork,
+.corner:has(.gift:focus-visible) .artwork {
+  filter: drop-shadow(0 3px 5px #b38645aa);
 }
 
 .gift {
   position: absolute;
-  bottom: 0;
-  left: 40px;
-  display: grid;
-  place-items: center;
-  width: 48px;
+  right: 9px;
+  bottom: 6px;
+  left: 9px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -87,21 +77,18 @@
   cursor: pointer;
   pointer-events: auto;
 
-  &:hover .box {
-    transform: translateY(-3px) rotate(-7deg);
-  }
-
   &:focus-visible {
     outline: 3px solid #1d5141;
     outline-offset: 1px;
   }
 }
 
-.box {
-  position: relative;
+.fallingGift {
+  position: absolute;
+  bottom: 16px;
+  left: calc(50% - 18px);
   width: 36px;
   height: 25px;
-  margin-top: 8px;
   border-radius: 0.15rem;
   box-shadow: 0 3px 5px #71364a47;
   background:
@@ -185,25 +172,32 @@
     }
   }
 
-  .gift {
+  .fallingGift {
     animation: drop 850ms ease-in both;
   }
 
-  .box {
-    transition: transform 150ms ease-out;
+  .artwork,
+  .gift {
+    animation: reveal 850ms steps(1, end) both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flight {
+  .flight,
+  .fallingGift,
+  .artwork video {
     display: none;
+  }
+
+  .artwork:has(.videoReady) img {
+    visibility: visible;
   }
 }
 
 @keyframes cross-screen {
   from { left: 100%; transform: translateX(0); }
   12% { transform: translateX(-50%); }
-  80% { left: calc(var(--corner-left) + 64px); transform: translateX(-50%); }
+  80% { left: calc(var(--corner-left) + var(--corner-size) / 2); transform: translateX(-50%); }
   to { left: 0; transform: translateX(-100%); }
 }
 
@@ -214,5 +208,10 @@
 @keyframes drop {
   0% { transform: translateY(min(0px, calc(var(--flight-top) - 100dvh + var(--corner-bottom) + 48px))) rotate(-15deg); }
   82% { transform: translateY(4px) rotate(4deg); }
-  100% { transform: translateY(0) rotate(0); }
+  100% { transform: translateY(0) rotate(0); visibility: hidden; }
+}
+
+@keyframes reveal {
+  from { visibility: hidden; }
+  to { visibility: visible; }
 }
