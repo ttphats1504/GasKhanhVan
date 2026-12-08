@@ -3,10 +3,35 @@ import Category from '../models/CategoryModel'
 import cloudinary from '../config/cloudinary'
 import streamifier from 'streamifier'
 
+function parseSortOrder(value: unknown): number | null | undefined {
+  if (value === '' || value === null) return null
+  if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+$/.test(value))) {
+    return undefined
+  }
+  const order = Number(value)
+  return Number.isInteger(order) && order >= 0 && order <= 2147483647 ? order : undefined
+}
+
+function sortCategoryTree(categories: Category[]): Category[] {
+  categories.sort((left, right) =>
+    (left.sortOrder ?? Number.MAX_SAFE_INTEGER) - (right.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
+    left.id - right.id
+  )
+  for (const category of categories) {
+    if (category.children) sortCategoryTree(category.children)
+  }
+  return categories
+}
+
 // Create
 export const addCategory = async (req: Request, res: Response) => {
   try {
     const {name, slug, parentId} = req.body
+    const sortOrder = parseSortOrder(req.body.sortOrder ?? null)
+    if (sortOrder === undefined) {
+      res.status(400).json({error: 'Thứ tự menu phải là số nguyên từ 0 đến 2147483647.'})
+      return
+    }
     const file = req.file
     let imageUrl = ''
 
@@ -34,6 +59,7 @@ export const addCategory = async (req: Request, res: Response) => {
       image: imageUrl,
       slug,
       parentId: parentId || null,
+      sortOrder,
     })
 
     res.status(201).json(newCategory)
@@ -58,7 +84,7 @@ export const getAllCategories = async (_req: Request, res: Response) => {
       ],
     })
 
-    res.status(200).json(categories)
+    res.status(200).json(sortCategoryTree(categories))
   } catch (err) {
     res.status(500).json({error: (err as Error).message})
   }
@@ -86,6 +112,7 @@ export const getCategoryById = async (req: Request, res: Response) => {
       res.status(404).json({message: 'Category not found'})
       return
     }
+    if (category.children) sortCategoryTree(category.children)
     res.status(200).json(category)
   } catch (err) {
     res.status(500).json({error: (err as Error).message})
@@ -96,6 +123,12 @@ export const getCategoryById = async (req: Request, res: Response) => {
 export const updateCategory = async (req: Request, res: Response) => {
   try {
     const {id} = req.params
+    const {sortOrder: submittedOrder, ...changes} = req.body
+    const sortOrder = parseSortOrder(submittedOrder)
+    if (submittedOrder !== undefined && sortOrder === undefined) {
+      res.status(400).json({error: 'Thứ tự menu phải là số nguyên từ 0 đến 2147483647.'})
+      return
+    }
     const file = req.file
     const existing = await Category.findByPk(id)
     if (!existing) {
@@ -123,7 +156,11 @@ export const updateCategory = async (req: Request, res: Response) => {
       imageUrl = (result as any).secure_url
     }
 
-    await existing.update({...req.body, image: imageUrl})
+    await existing.update({
+      ...changes,
+      ...(sortOrder === undefined ? {} : {sortOrder}),
+      image: imageUrl,
+    })
     res.status(200).json(existing)
   } catch (err) {
     res.status(500).json({error: (err as Error).message})
@@ -181,6 +218,7 @@ export const getCategoryBySlug = async (req: Request, res: Response) => {
     //   res.status(404).json({message: 'Category not found'})
     // }
 
+    if (category?.children) sortCategoryTree(category.children)
     res.status(200).json(category)
   } catch (err) {
     res.status(500).json({error: (err as Error).message})

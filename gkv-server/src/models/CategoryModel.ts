@@ -7,6 +7,7 @@ interface CategoryAttributes {
   image?: string | null
   slug: string
   parentId?: number | null
+  sortOrder?: number | null
 }
 
 type CategoryCreationAttributes = Optional<CategoryAttributes, 'id' | 'image' | 'parentId'>
@@ -20,6 +21,8 @@ class Category
   public image!: string | null
   public slug!: string
   public parentId!: number | null
+  declare sortOrder: number | null
+  declare children?: Category[]
 }
 
 Category.init(
@@ -41,6 +44,10 @@ Category.init(
       type: DataTypes.STRING,
       allowNull: false,
       unique: 'slug_unique_index',
+    },
+    sortOrder: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true,
     },
     parentId: {
       type: DataTypes.INTEGER.UNSIGNED,

@@ -78,6 +78,12 @@ const CategoryList: React.FC = () => {
       key: 'name',
     },
     {
+      title: 'Thứ tự menu',
+      dataIndex: 'sortOrder',
+      key: 'sortOrder',
+      render: (order?: number | null) => order ?? 'Tự động',
+    },
+    {
       title: 'Slug',
       dataIndex: 'slug',
       key: 'slug',

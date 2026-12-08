@@ -4,6 +4,7 @@ interface Category {
   image: string
   slug: string
   parentId: number
+  sortOrder?: number | null
 }
 
 export default Category

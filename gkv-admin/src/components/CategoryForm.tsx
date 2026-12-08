@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Form, Input, Button, Modal, message, Flex, Select } from "antd";
+import { Form, Input, InputNumber, Button, Modal, message, Flex, Select } from "antd";
 import { RedoOutlined } from "@ant-design/icons";
 import handleAPI from "../apis/handleAPI";
 import { UploadFile } from "antd/es/upload/interface";
@@ -38,7 +38,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
 
   useEffect(() => {
     if (category) {
-      form.setFieldsValue(category);
+      form.setFieldsValue({ ...category, sortOrder: category.sortOrder ?? null });
     } else {
       form.resetFields();
     }
@@ -59,6 +59,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
     const formData = new FormData();
     formData.append("name", values.name);
     formData.append("slug", values.slug);
+    formData.append("sortOrder", values.sortOrder?.toString() ?? "");
     if (values.parentId) {
       formData.append("parentId", values.parentId.toString());
     }
@@ -111,6 +112,14 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
           ]}
         >
           <Input placeholder="Enter category name" />
+        </Form.Item>
+        <Form.Item
+          label="Thứ tự menu"
+          name="sortOrder"
+          extra="Số nhỏ hiện trước trong cùng cấp. Để trống để xếp sau các mục đã đặt thứ tự."
+          rules={[{ type: "integer", min: 0, max: 2147483647, message: "Nhập số nguyên từ 0 đến 2147483647." }]}
+        >
+          <InputNumber min={0} max={2147483647} precision={0} placeholder="Tự động" />
         </Form.Item>
         <Form.Item
           label="Slug"
