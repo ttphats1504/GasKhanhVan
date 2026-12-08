@@ -1,6 +1,6 @@
-import React, {useState, useEffect} from 'react'
-import {Table, Button, Popconfirm, message, Input, Card, Row, Col} from 'antd'
-import {EditOutlined, DeleteOutlined, PlusOutlined} from '@ant-design/icons'
+import React, {useState, useEffect, useRef} from 'react'
+import {Table, Button, Popconfirm, message, Input, Card, Row, Col, Space} from 'antd'
+import {ArrowUpOutlined, ArrowDownOutlined, EditOutlined, DeleteOutlined, PlusOutlined} from '@ant-design/icons'
 
 import handleAPI from '../apis/handleAPI'
 import CategoryForm from './CategoryForm'
@@ -13,7 +13,7 @@ const fetchCategoryDatas = async () => {
     return res
   } catch (error) {
     console.error('Error fetching Categories:', error)
-    return []
+    return null
   }
 }
 
@@ -22,15 +22,15 @@ const CategoryList: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
+  const [moving, setMoving] = useState(false)
+  const moveInProgress = useRef(false)
 
   const fetchData = async () => {
     setLoading(true)
 
     const res: any = await fetchCategoryDatas() // Call the function
 
-    if (res && res.length > 0) {
-      setCategories(res)
-    }
+    if (Array.isArray(res)) setCategories(res)
 
     setLoading(false)
   }
@@ -39,6 +39,37 @@ const CategoryList: React.FC = () => {
   useEffect(() => {
     fetchData()
   }, [])
+
+  const neighbors = new Map<string, {up?: Category; down?: Category}>()
+  function indexNeighbors(siblings: Category[]) {
+    siblings.forEach((item, index) => {
+      neighbors.set(item.id, {up: siblings[index - 1], down: siblings[index + 1]})
+      if (item.children) indexNeighbors(item.children)
+    })
+  }
+  indexNeighbors(categories)
+
+  const moveCategory = async (category: Category, direction: 'up' | 'down') => {
+    const neighbor = neighbors.get(category.id)?.[direction]
+    if (!neighbor || moveInProgress.current) return
+
+    moveInProgress.current = true
+    setMoving(true)
+    try {
+      await handleAPI(`/api/categories/${category.id}/order`, 'patch', {
+        direction,
+        neighborId: Number(neighbor.id),
+      })
+      message.success('Đã lưu thứ tự menu.')
+    } catch (error) {
+      const detail = (error as {error?: string} | null)?.error
+      message.error(detail || 'Không đổi được thứ tự menu.')
+    } finally {
+      await fetchData()
+      moveInProgress.current = false
+      setMoving(false)
+    }
+  }
 
   // Handle delete action
   const handleDelete = async (id: string) => {
@@ -81,7 +112,27 @@ const CategoryList: React.FC = () => {
       title: 'Thứ tự menu',
       dataIndex: 'sortOrder',
       key: 'sortOrder',
-      render: (order?: number | null) => order ?? 'Tự động',
+      render: (order: number | null | undefined, category: Category) => (
+        <Space size={4}>
+          <Button
+            size='small'
+            icon={<ArrowUpOutlined />}
+            aria-label={`Đưa ${category.name} lên`}
+            title='Đưa lên'
+            disabled={loading || moving || !neighbors.get(category.id)?.up}
+            onClick={() => moveCategory(category, 'up')}
+          />
+          <Button
+            size='small'
+            icon={<ArrowDownOutlined />}
+            aria-label={`Đưa ${category.name} xuống`}
+            title='Đưa xuống'
+            disabled={loading || moving || !neighbors.get(category.id)?.down}
+            onClick={() => moveCategory(category, 'down')}
+          />
+          {order ?? 'Tự động'}
+        </Space>
+      ),
     },
     {
       title: 'Slug',
@@ -142,18 +193,6 @@ const CategoryList: React.FC = () => {
 
   //   return roots
   // }
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true)
-      const res: any = await fetchCategoryDatas()
-      if (res && res.length > 0) {
-        setCategories(res) // 👈 transform flat → tree
-      }
-      setLoading(false)
-    }
-    fetchData()
-  }, [])
 
   return (
     <Card

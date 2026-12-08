@@ -1,5 +1,6 @@
 import {Request, Response} from 'express'
 import Category from '../models/CategoryModel'
+import sequelize from '../config/db'
 import cloudinary from '../config/cloudinary'
 import streamifier from 'streamifier'
 
@@ -164,6 +165,54 @@ export const updateCategory = async (req: Request, res: Response) => {
     res.status(200).json(existing)
   } catch (err) {
     res.status(500).json({error: (err as Error).message})
+  }
+}
+
+export const moveCategory = async (req: Request, res: Response) => {
+  const id = Number(req.params.id)
+  const {direction, neighborId} = req.body ?? {}
+  if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(neighborId) ||
+      (direction !== 'up' && direction !== 'down')) {
+    res.status(400).json({error: 'Yêu cầu đổi thứ tự không hợp lệ.'})
+    return
+  }
+
+  try {
+    const category = await Category.findByPk(id)
+    if (!category) {
+      res.status(404).json({error: 'Không tìm thấy danh mục.'})
+      return
+    }
+
+    const moved = await sequelize.transaction(async (transaction) => {
+      const siblings = sortCategoryTree(await Category.findAll({
+        where: {parentId: category.parentId},
+        order: [['id', 'ASC']],
+        lock: transaction.LOCK.UPDATE,
+        transaction,
+      }))
+      const index = siblings.findIndex((item) => item.id === id)
+      const target = index + (direction === 'up' ? -1 : 1)
+      if (index < 0 || siblings[target]?.id !== neighborId) return false
+
+      const neighbor = siblings[target]
+      siblings[target] = siblings[index]
+      siblings[index] = neighbor
+      for (const [position, item] of siblings.entries()) {
+        if (item.sortOrder !== position + 1) {
+          await item.update({sortOrder: position + 1}, {transaction})
+        }
+      }
+      return true
+    })
+
+    if (!moved) {
+      res.status(409).json({error: 'Thứ tự đã thay đổi. Vui lòng thử lại.'})
+      return
+    }
+    res.status(200).json({success: true})
+  } catch {
+    res.status(500).json({error: 'Không lưu được thứ tự menu.'})
   }
 }
 

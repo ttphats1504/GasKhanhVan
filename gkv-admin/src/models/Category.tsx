@@ -5,6 +5,7 @@ interface Category {
   slug: string
   parentId: number
   sortOrder?: number | null
+  children?: Category[]
 }
 
 export default Category
