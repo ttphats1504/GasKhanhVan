@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Drawer } from "antd";
 import CartItems from "./CartItems";
 import formatCurrency from "@/utils/formatCurrency";
-import { CircleCheck, ChevronUp, ShoppingCart } from "lucide-react";
+import { ArrowRight, Check, ChevronUp, ShoppingCart } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart, type CartItem } from "@/redux/slices/cartSlice";
 
@@ -81,11 +81,12 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
     setOpen(true);
   };
   const [notice, setNotice] = useState<CartItem | null>(null);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 2400);
+    if (!notice || paused) return;
+    const timer = window.setTimeout(() => setNotice(null), 3200);
     return () => window.clearTimeout(timer);
-  }, [notice]);
+  }, [notice, paused]);
 
   function add(item: CartItem, source: HTMLElement) {
     dispatch(addToCart(item));
@@ -140,16 +141,26 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
           {totalQuantity ? <CartItems /> : <p className="py-10 text-center text-slate-500">Giỏ hàng trống</p>}
         </div>
       </Drawer>
-      <div role="status" className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[1050] mx-auto hidden max-w-sm lg:block">
+      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-[1050] mx-auto hidden max-w-[410px] lg:block">
         {notice && (
-          <div className="flex items-center gap-2 rounded-2xl bg-slate-900 px-3 py-2 text-sm text-white shadow-xl motion-safe:animate-pop-in">
-            <CircleCheck size={20} className="shrink-0 text-emerald-400" />
-            <div className="min-w-0 flex-1">
-              <strong>Đã thêm vào giỏ</strong>
-              <p className="truncate text-xs text-slate-300">{notice.quantity} × {notice.name}</p>
-            </div>
-            <Link className="pointer-events-auto grid min-h-11 shrink-0 place-items-center px-1 font-bold text-orange-300" href="/gio-hang" onClick={() => setNotice(null)}>Xem giỏ</Link>
-          </div>
+          <Link
+            href="/gio-hang"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+            onClick={() => setNotice(null)}
+            className={glass.notice + " group pointer-events-auto flex items-center gap-3 text-sm motion-safe:animate-in motion-safe:slide-in-from-bottom-3"}
+          >
+            <span className={glass.check}><Check size={21} strokeWidth={2.25} /></span>
+            <span className="min-w-0 flex-1">
+              <strong className="block text-slate-900">Đã thêm vào giỏ</strong>
+              <span className="block truncate text-xs font-medium text-slate-600">{notice.quantity} × {notice.name}</span>
+            </span>
+            <span className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-white/80 bg-white/60 px-3 text-[13px] font-semibold text-brand-800 shadow-sm transition-colors group-hover:bg-white">
+              Xem giỏ <ArrowRight size={15} />
+            </span>
+          </Link>
         )}
       </div>
     </CartFeedback.Provider>

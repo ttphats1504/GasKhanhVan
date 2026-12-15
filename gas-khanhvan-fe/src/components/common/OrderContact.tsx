@@ -9,7 +9,7 @@ import styles from "@/styles/common/OrderGlass.module.scss";
 
 const ContactContext = createContext<() => void>(() => {});
 const action = styles.primary + " flex w-full min-h-12 items-center justify-center rounded-2xl px-3 text-sm font-bold disabled:bg-slate-200 disabled:text-slate-600";
-const field = "mt-1 block min-h-11 w-full rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-base font-normal text-slate-900 focus:border-brand-500";
+const field = "mt-1 block min-h-11 w-full rounded-xl border border-white bg-white/75 shadow-[inset_0_1px_4px_#5627090f,0_1px_3px_#56270912] px-3 py-2 text-base font-normal text-slate-900 focus:border-brand-500";
 
 export function OrderContactButton() {
   const open = useContext(ContactContext);
@@ -72,6 +72,7 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
         zIndex={1450}
         title={step === "success" ? null : "Thông tin giao hàng"}
         className={styles.dialog}
+        classNames={{ mask: styles.mask }}
         footer={null}
       >
         {step === "success" ? (
@@ -82,13 +83,13 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
             <button type="button" className={action} onClick={() => setStep("closed")}>Đóng</button>
           </div>
         ) : (
-          <form onSubmit={confirm} className="grid grid-cols-1 gap-3 pt-2" data-lenis-prevent>
-            <div className="rounded-2xl border border-white bg-white/70 p-3 text-sm">
+          <form onSubmit={confirm} className="grid grid-cols-1 gap-3 pt-2 lg:gap-4" data-lenis-prevent>
+            <div className="rounded-2xl border border-white bg-white/55 p-3 text-sm shadow-sm lg:p-4">
               <ul className="max-h-[18dvh] space-y-1 overflow-y-auto [overflow-wrap:anywhere]">
                 {items.map(item => <li key={item.product_id}>{item.quantity} × {item.name}</li>)}
               </ul>
               <div className="mt-2 flex justify-between gap-2 border-t pt-2">
-                Tạm tính <strong className="text-brand-700">{formatCurrency(totalAmount)}</strong>
+                Tạm tính <strong className="text-brand-700 lg:text-base">{formatCurrency(totalAmount)}</strong>
               </div>
             </div>
             <label className="font-semibold">Họ và tên

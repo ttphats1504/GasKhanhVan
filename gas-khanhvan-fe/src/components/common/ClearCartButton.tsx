@@ -1,3 +1,4 @@
+import glass from "@/styles/common/OrderGlass.module.scss";
 import { useState } from "react";
 import { Modal } from "antd";
 import { useAppDispatch } from "@/redux/hooks";
@@ -18,6 +19,8 @@ export default function ClearCartButton() {
       </button>
       <Modal
         centered
+        className={glass.dialog}
+        classNames={{ mask: glass.mask }}
         zIndex={1400}
         open={confirming}
         title="Xóa tất cả sản phẩm khỏi giỏ hàng?"

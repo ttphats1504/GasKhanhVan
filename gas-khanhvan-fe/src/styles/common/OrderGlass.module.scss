@@ -12,7 +12,9 @@
   }
 }
 
-.bar, .summary, .dialog:global(.ant-modal) :global(.ant-modal-content), .drawer:global(.ant-drawer) :global(.ant-drawer-content) {
+.bar, .summary, .notice, .emptyIcon,
+.dialog:global(.ant-modal) :global(.ant-modal-content),
+.drawer:global(.ant-drawer) :global(.ant-drawer-content) {
   @include frost;
 }
 
@@ -40,6 +42,7 @@
     -webkit-backdrop-filter: blur(15px) saturate(185%) brightness(1.08);
     backdrop-filter: blur(15px) saturate(185%) brightness(1.08);
   }
+
 
   &:active { scale: .97; }
 }
@@ -115,7 +118,7 @@
   text-shadow: 0 1px 2px #77220045;
 }
 
-.bar::before {
+.bar::before, .notice::before {
   content: "";
   position: absolute;
   inset: 1px 12% auto;
@@ -125,7 +128,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bar::after {
+  .bar::after, .notice::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -152,8 +155,88 @@
   }
 }
 
+.notice {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  padding: 10px 12px;
+  text-shadow: 0 1px 2px #fff9;
+  transition: box-shadow .2s ease;
+
+  &:hover {
+    box-shadow: inset 0 1px 0 white, 0 4px 12px #81380a10, 0 14px 36px #58310b30;
+  }
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  color: #047857;
+  background: linear-gradient(145deg, #ffffffbe, #a7f3d0a6);
+  box-shadow: inset 0 1px 2px white, 0 2px 5px #064e3b18;
+}
+
+.page {
+  background: #f8fafc;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    min-height: clamp(470px, 64vh, 740px);
+    background:
+      radial-gradient(ellipse at 12% 36%, #ffd4aeac, transparent 42%),
+      radial-gradient(ellipse at 87% 19%, #ffdfaeb5, transparent 37%),
+      radial-gradient(ellipse at 64% 69%, #c9dff8ac, transparent 47%),
+      linear-gradient(150deg, #fffaf4, #f5f8ff 70%, #fffbf5);
+  }
+
+  .item {
+    @include frost;
+    box-shadow: inset 0 1px 0 white, 0 2px 4px #55391a08, 0 10px 28px #63391110;
+  }
+
+  .summary, .item, .dialog:global(.ant-modal) :global(.ant-modal-content) {
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      background:
+        radial-gradient(ellipse at 0% 0%, #ffffffcd, transparent 68%),
+        linear-gradient(130deg, #ffffff6b, #ffffff9e 55%, #fff4e791);
+    }
+  }
+
+  .dialog:global(.ant-modal) :global(.ant-modal-content) {
+    padding: 28px;
+    border-radius: 28px;
+  }
+
+  .dialog:global(.ant-modal) :global(.ant-modal-title) {
+    font-size: 20px;
+    line-height: 1.4;
+    padding-right: 20px;
+    font-weight: 700;
+    color: #182331;
+  }
+}
+
+:global(.ant-modal-root) .mask:global(.ant-modal-mask) {
+  background: linear-gradient(135deg, #69331224, #33476638);
+  -webkit-backdrop-filter: blur(7px) saturate(115%);
+  backdrop-filter: blur(7px) saturate(115%);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: #47556959;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
-  .bar, .summary, .dialog:global(.ant-modal) :global(.ant-modal-content), .drawer:global(.ant-drawer) :global(.ant-drawer-content) {
+  .bar, .summary, .notice, .emptyIcon, .item,
+  .dialog:global(.ant-modal) :global(.ant-modal-content),
+  .drawer:global(.ant-drawer) :global(.ant-drawer-content) {
     background: #fffaf6;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
