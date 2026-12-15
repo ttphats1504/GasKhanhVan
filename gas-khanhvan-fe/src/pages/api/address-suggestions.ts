@@ -23,10 +23,17 @@ export default async function addressSuggestions(req: NextApiRequest, res: NextA
     if (!Array.isArray(data.predictions) || (data.status && data.status !== "OK")) {
       return res.status(502).json({ suggestions: [] });
     }
-    const descriptions = data.predictions
-      .map((prediction: { description?: unknown } | null) => prediction?.description)
-      .filter((value: unknown): value is string => typeof value === "string" && !!value.trim() && value.length <= 500);
-    return res.status(200).json({ suggestions: Array.from(new Set<string>(descriptions)).slice(0, 5) });
+    const places = new Map<string, { street: string; commune: string; province: string }>();
+    for (const prediction of data.predictions) {
+      const description = prediction?.description;
+      if (typeof description !== "string" || !description.trim() || description.length > 500 || places.has(description)) continue;
+      const commune = typeof prediction.compound?.commune === "string" ? prediction.compound.commune : "";
+      const province = typeof prediction.compound?.province === "string" ? prediction.compound.province : "";
+      const street = description.split(",")[0].trim();
+      places.set(description, { street, commune, province });
+      if (places.size === 5) break;
+    }
+    return res.status(200).json({ suggestions: Array.from(places.keys()), places: Object.fromEntries(places) });
   } catch {
     return res.status(502).json({ suggestions: [] });
   }

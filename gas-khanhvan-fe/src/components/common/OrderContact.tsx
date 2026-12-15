@@ -4,9 +4,11 @@ import { CircleCheck } from "lucide-react";
 import { submitContact, type ContactDetails } from "@/apis/submitContact";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearCart } from "@/redux/slices/cartSlice";
-import DeliveryAddress from "@/components/common/DeliveryAddress";
+import DeliveryAddress, { type AddressFields } from "@/components/common/DeliveryAddress";
 import formatCurrency from "@/utils/formatCurrency";
 import styles from "@/styles/common/OrderGlass.module.scss";
+
+const emptyAddress: AddressFields = { house: "", street: "", commune: "", province: "" };
 
 const ContactContext = createContext<() => void>(() => {});
 const action = styles.primary + " flex w-full min-h-12 items-center justify-center rounded-2xl px-3 text-sm font-bold disabled:bg-slate-200 disabled:text-slate-600";
@@ -25,7 +27,8 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
   const { items, totalAmount } = useAppSelector(state => state.cart);
   const [step, setStep] = useState<"closed" | "contact" | "pending" | "success">("closed");
-  const [details, setDetails] = useState<ContactDetails>({ customer_name: "", phone: "", address: "" });
+  const [details, setDetails] = useState<Omit<ContactDetails, "address">>({ customer_name: "", phone: "" });
+  const [address, setAddress] = useState<AddressFields>(emptyAddress);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -34,10 +37,15 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
   const pending = step === "pending";
 
   const phone = details.phone.trim().replace(/[\s.()-]/g, "").replace(/^\+84/, "0");
+  const addressErrors = {
+    street: address.street.trim() ? "" : "Vui lòng nhập tên đường hoặc thôn/ấp.",
+    commune: address.commune.trim() ? "" : "Vui lòng nhập phường hoặc xã.",
+    province: address.province.trim() ? "" : "Vui lòng nhập tỉnh hoặc thành phố.",
+  };
   const fieldErrors = {
     customer_name: details.customer_name.trim() ? "" : "Vui lòng nhập họ và tên.",
     phone: !phone ? "Vui lòng nhập số điện thoại." : /^0\d{9,10}$/.test(phone) ? "" : "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0901234567.",
-    address: details.address.trim() ? "" : "Vui lòng nhập địa chỉ giao hàng.",
+    ...addressErrors,
   };
 
   function open() {
@@ -61,10 +69,13 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
     setStep("pending");
     try {
       token.current ??= window.crypto.randomUUID?.();
-      await submitContact({ ...details, phone }, items, token.current);
+      const streetLine = [address.house, address.street].map(part => part.trim()).filter(Boolean).join(" ");
+      const fullAddress = [streetLine, address.commune.trim(), address.province.trim()].join(", ");
+      await submitContact({ ...details, phone, address: fullAddress }, items, token.current);
       token.current = undefined;
       setStep("success");
-      setDetails({ customer_name: "", phone: "", address: "" });
+      setDetails({ customer_name: "", phone: "" });
+      setAddress(emptyAddress);
       dispatch(clearCart());
     } catch (err) {
       setStep("contact");
@@ -127,12 +138,8 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
                 onChange={e => setDetails({ ...details, phone: e.target.value })} />
               {submitted && fieldErrors.phone && <p id="delivery-phone-error" role="alert" className="text-sm text-red-700">{fieldErrors.phone}</p>}
             </div>
-            <div>
-              <label htmlFor="delivery-address" className="font-semibold">Địa chỉ giao hàng</label>
-              <DeliveryAddress value={details.address} disabled={pending} invalid={submitted && !!fieldErrors.address}
-                inputClassName={field} onChange={address => setDetails({ ...details, address })} />
-              {submitted && fieldErrors.address && <p id="delivery-address-error" role="alert" className="text-sm text-red-700">{fieldErrors.address}</p>}
-            </div>
+            <DeliveryAddress value={address} disabled={pending} onChange={setAddress} inputClassName={field}
+              errors={submitted ? addressErrors : { street: "", commune: "", province: "" }} />
             {error && <p role="alert" className="text-red-700">{error}</p>}
             <button type="submit" disabled={pending || !items.length} className={action}>
               {pending ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
