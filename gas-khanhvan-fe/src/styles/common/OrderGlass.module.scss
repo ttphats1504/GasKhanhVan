@@ -246,3 +246,18 @@
 .addressDropdown :global(.rc-virtual-list-holder) {
   overscroll-behavior-y: contain;
 }
+
+.addressSelect {
+  :global(.ant-select-selection-search-input:focus-visible) {
+    box-shadow: none;
+  }
+
+  &:global(.ant-select-outlined):not(:global(.ant-select-disabled)):not(:global(.ant-select-status-error)):not(:global(.ant-select-status-warning)):hover :global(.ant-select-selector) {
+    border-color: #c7b8af;
+  }
+
+  &:global(.ant-select-outlined.ant-select-focused):not(:global(.ant-select-disabled)):not(:global(.ant-select-status-error)):not(:global(.ant-select-status-warning)) :global(.ant-select-selector) {
+    border-color: #a18a7d;
+    box-shadow: 0 0 0 2px #a18a7d29;
+  }
+}

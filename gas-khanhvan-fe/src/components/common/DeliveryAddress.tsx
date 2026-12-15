@@ -118,7 +118,7 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
           <label htmlFor="province" className="font-semibold">Tỉnh/thành phố</label>
-          <Select id="province" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
+          <Select id="province" className={styles.addressSelect + " mt-1 w-full"} size="large" showSearch filterOption={filterLocality}
             {...popupProps} placeholder="Chọn tỉnh/thành phố" options={provinceOptions}
             value={value.province || undefined} disabled={disabled}
             aria-required="true" aria-invalid={!!errors.province} aria-describedby={errors.province ? "province-error" : undefined}
@@ -127,7 +127,7 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
         </div>
         <div className="min-w-0">
           <label htmlFor="commune" className="font-semibold">Phường/xã</label>
-          <Select id="commune" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
+          <Select id="commune" className={styles.addressSelect + " mt-1 w-full"} size="large" showSearch filterOption={filterLocality}
             {...popupProps} placeholder={selectedProvince ? "Chọn phường/xã" : "Chọn tỉnh/thành phố trước"}
             options={communeOptions} value={value.commune || undefined} disabled={disabled || !selectedProvince}
             aria-required="true" aria-invalid={!!errors.commune} aria-describedby={errors.commune ? "commune-error" : undefined}
