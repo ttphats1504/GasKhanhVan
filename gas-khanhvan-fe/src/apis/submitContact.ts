@@ -1,29 +1,26 @@
 import type { CartItem } from "../redux/slices/cartSlice";
 
-export interface CheckoutForm {
+export interface ContactDetails {
   customer_name: string;
   phone: string;
   address: string;
 }
 
-export async function submitOrder(customer: CheckoutForm, items: CartItem[]) {
+export async function submitContact(customer: ContactDetails, items: CartItem[], token?: string) {
   const base = process.env.NEXT_PUBLIC_ORDER_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const response = await fetch(base.replace(/\/$/, "") + "/api/orders", {
+  const response = await fetch(base.replace(/\/$/, "") + "/api/contact-requests", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       customer_name: customer.customer_name.trim(),
       phone: customer.phone.trim(),
       address: customer.address.trim(),
+      request_token: token,
       items: items.map(({ product_id, price, quantity }) => ({ product_id, price, quantity })),
     }),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || result?.success !== true || !Number.isSafeInteger(result.data?.order_id)) {
-    throw new Error(result?.message || "Không thể xác nhận đơn hàng. Vui lòng liên hệ cửa hàng.");
+  if (!response.ok || result?.success !== true) {
+    throw new Error(result?.message || "Chưa thể xác nhận. Vui lòng thử lại.");
   }
-  return {
-    id: result.data.order_id as number,
-    needsCall: result.data.notification_sent === false,
-  };
 }

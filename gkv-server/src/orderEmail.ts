@@ -25,11 +25,14 @@ function productPhoto(image: OrderLine['image']) {
   }
 }
 
-type Receipt = Pick<Order, 'id' | 'customer_name' | 'phone' | 'address' | 'total_amount' | 'created_at'>;
+export type ShopMessage = Pick<Order, 'customer_name' | 'phone' | 'address' | 'total_amount'> &
+  Partial<Pick<Order, 'id' | 'created_at'>>;
 
-export function renderOrderEmail(order: Receipt, items: OrderLine[]) {
+export function renderOrderEmail(order: ShopMessage, items: OrderLine[]) {
   const phone = order.phone.replace(/\D/g, '');
-  const date = (order.created_at || new Date()).toLocaleString('vi-VN', {
+  const isContact = order.id === undefined;
+  const title = order.id === undefined ? 'Yêu cầu liên hệ đặt hàng' : 'Đơn hàng mới #' + escape(order.id);
+  const date = order.created_at?.toLocaleString('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
     day: '2-digit', month: '2-digit', year: 'numeric',
   });
@@ -52,7 +55,7 @@ export function renderOrderEmail(order: Receipt, items: OrderLine[]) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đơn hàng #${escape(order.id)}</title>
+<title>${title}</title>
 <style>
 @media only screen and (max-width:480px){
   .page{padding:18px 14px!important}
@@ -66,17 +69,17 @@ export function renderOrderEmail(order: Receipt, items: OrderLine[]) {
 </style>
 </head>
 <body style="margin:0;background:#fff;color:#192f45;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden">Đơn mới cần xác nhận · ${items.reduce((n,i)=>n+i.quantity,0)} sản phẩm · ${money.format(order.total_amount)}</div>
+<div style="display:none;max-height:0;overflow:hidden">${title} · ${items.reduce((n,i)=>n+i.quantity,0)} sản phẩm · ${money.format(order.total_amount)}</div>
 <table ${table}><tr><td align="center" class="page" style="padding:26px 24px">
 <table ${table} style="max-width:560px;text-align:left">
 <tr><td style="padding:0 0 16px">
-  <div style="color:#576a7b;font-size:13px"><strong style="color:#b74710">Gas Khánh Vân</strong> &nbsp; · &nbsp; ${date}</div>
-  <div style="font-size:21px;font-weight:bold;margin-top:4px;letter-spacing:-0.3px">Đơn hàng mới #${escape(order.id)}</div>
+  <div style="color:#576a7b;font-size:13px"><strong style="color:#b74710">Gas Khánh Vân</strong>${date ? ' · ' + date : ''}</div>
+  <div style="font-size:21px;font-weight:bold;margin-top:4px;letter-spacing:-0.3px">${title}</div>
 </td></tr>
 <tr><td class="recipient" bgcolor="#f0f6fc" style="padding:10px 20px;background:#f0f6fc;border-radius:12px">
   <table ${table} class="contact">
     <tr>
-      <td ${label}>Người nhận</td>
+      <td ${label}>${isContact ? 'Khách hàng' : 'Người nhận'}</td>
       <td style="${value}"><h1 style="margin:0;font-size:20px;line-height:24px">${escape(order.customer_name)}</h1></td>
     </tr>
     <tr>
@@ -87,7 +90,7 @@ export function renderOrderEmail(order: Receipt, items: OrderLine[]) {
       </td>
     </tr>
     <tr>
-      <td ${label}>Địa chỉ giao</td>
+      <td ${label}>${isContact ? 'Địa chỉ' : 'Địa chỉ giao'}</td>
       <td style="${value};font-size:16px">${escape(order.address)}<br>
         <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(order.address)}" style="color:#185986;font-size:14px">Xem bản đồ</a>
       </td>
@@ -95,10 +98,10 @@ export function renderOrderEmail(order: Receipt, items: OrderLine[]) {
   </table>
 </td></tr>
 <tr><td>
-  <h2 style="font-size:16px;margin:24px 0 4px">Chi tiết đơn hàng</h2>
+  <h2 style="font-size:16px;margin:24px 0 4px">${isContact ? 'Sản phẩm quan tâm' : 'Chi tiết đơn hàng'}</h2>
   <table ${table} class="lines" style="font-size:14px">${rows}</table>
   <table ${table}><tr>
-    <td style="padding:15px 0;font-weight:bold">Tổng tiền</td>
+    <td style="padding:15px 0;font-weight:bold">${isContact ? 'Tạm tính' : 'Tổng tiền'}</td>
     <td align="right" style="padding:15px 0;font-size:20px;font-weight:bold;color:#b74710">${money.format(order.total_amount)}</td>
   </tr></table>
 </td></tr>

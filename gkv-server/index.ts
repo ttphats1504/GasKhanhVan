@@ -14,6 +14,7 @@ import bannerRoutes from './src/routers/bannerRoutes'
 import brandsRoutes from './src/routers/brandsRoutes'
 import blogRoutes from './src/routers/blogRoutes'
 import uploadRoutes from './src/routers/uploadRoutes'
+import {sendContactRequest} from './src/controllers/contactController'
 import orderRoutes from './src/routers/orderRoutes'
 import webhookRoutes from './src/routers/webhookRoutes'
 
@@ -94,6 +95,7 @@ app.use('/api/banners', bannerRoutes)
 app.use('/api/brands', brandsRoutes)
 app.use('/api/blogs', blogRoutes)
 app.use('/api', uploadRoutes)
+app.post('/api/contact-requests', sendContactRequest)
 app.use('/api/orders', orderRoutes)
 app.use('/internal/webhook', webhookRoutes)
 
@@ -117,8 +119,10 @@ const startServer = async () => {
   })
 }
 
-startServer().catch((err) => {
-  console.error('❌ Failed to start server:', err)
-})
+if (process.env.NODE_ENV !== 'test') {
+  startServer().catch((err) => {
+    console.error('❌ Failed to start server:', err)
+  })
+}
 
 export default app

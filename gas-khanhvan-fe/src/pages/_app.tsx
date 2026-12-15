@@ -143,7 +143,7 @@ export default function App({ Component, pageProps }: AppProps) {
             <main className={`${beVietnam.variable} ${beVietnam.className}`}>
               <OrderContactProvider key={router.pathname}>
                 <CartFeedbackProvider>
-                  {!["/gio-hang", "/checkout", "/dat-hang-thanh-cong"].includes(router.pathname) && <FloatButtons />}
+                  {router.pathname !== "/gio-hang" && <FloatButtons />}
                   <Component {...pageProps} />
                 </CartFeedbackProvider>
               </OrderContactProvider>

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Gift,
-  Phone,
   Truck,
   ShieldCheck,
   Headphones,
@@ -359,35 +358,6 @@ const ProductDetail = () => {
                       Giá tốt
                     </span>
                   )}
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <a
-                    href="https://zalo.me/0937762979"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex flex-col items-center justify-center rounded-xl bg-[#0068ff] px-3 py-3 text-center text-white transition-colors hover:bg-[#0054cc]"
-                  >
-                    <span className="flex items-center gap-2 text-sm font-bold">
-                      <img src="/assets/zalo.png" alt="" className="h-5 w-5" />
-                      Liên hệ Zalo
-                    </span>
-                    <span className="mt-0.5 text-[11px] text-white/80">
-                      Hỗ trợ tức thì
-                    </span>
-                  </a>
-                  <a
-                    href="tel:02837731612"
-                    className="flex flex-col items-center justify-center rounded-xl border border-brand-200 bg-orange-50 px-3 py-3 text-center transition-colors hover:bg-orange-100"
-                  >
-                    <span className="flex items-center gap-2 text-sm font-bold text-brand-800">
-                      <Phone className="h-4 w-4" />
-                      Gọi đặt ngay
-                    </span>
-                    <span className="mt-0.5 text-[11px] text-slate-500">
-                      028 3773 1612
-                    </span>
-                  </a>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3">

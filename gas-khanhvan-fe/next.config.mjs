@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return ["/checkout", "/dat-hang-thanh-cong"].map(source => ({
+      source, destination: "/gio-hang", permanent: false,
+    }));
+  },
   async rewrites() {
     return [
       {

@@ -1,7 +1,5 @@
 "use client";
 
-import { OrderContactButton } from "@/components/common/OrderContact";
-import glass from "@/styles/common/OrderGlass.module.scss";
 import React from "react";
 import Product from "@/models/Product";
 import formatCurrency from "@/utils/formatCurrency";
@@ -85,9 +83,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
           </div>
         </div>
       </Link>
-      <div className="mx-1.5 mb-2 grid gap-1.5 sm:mx-3 sm:mb-3">
+      <div className="mx-1.5 mb-2 flex sm:mx-3 sm:mb-3">
         <AddButton item={item} inCart={count} />
-        <OrderContactButton item={item} className={glass.compact} />
       </div>
     </article>
   );

@@ -1,24 +1,15 @@
 'use client';
 
-import { OrderContactButton } from "@/components/common/OrderContact";
-import glass from "@/styles/common/OrderGlass.module.scss";
-import { useAppSelector } from "@/redux/hooks";
 import { useState } from 'react';
 import { PhoneOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { FloatButton, Image } from 'antd';
 import styles from '../../styles/common/FloatButtons.module.scss';
 
 const FloatButtons = () => {
-  const hasCart = useAppSelector(state => state.cart.totalQuantity > 0);
   const [showPhone, setShowPhone] = useState(false);
 
   return (
     <>
-      {!hasCart && (
-        <div className="fixed bottom-[calc(.75rem+env(safe-area-inset-bottom))] right-3 z-[990] lg:hidden">
-          <div className={glass.bar + " relative"}><OrderContactButton /></div>
-        </div>
-      )}
       {/* Custom Float Button Group */}
       <div className={styles.floatButtonGroup}>
         {/* Call Button with Phone Number Hover */}
