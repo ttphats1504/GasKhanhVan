@@ -5,8 +5,8 @@ import Product from "@/models/Product";
 import formatCurrency from "@/utils/formatCurrency";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addToCart } from "@/redux/slices/cartSlice";
+import { useAppSelector } from "@/redux/hooks";
+import { DeliveryButton, useAddToCart } from "@/components/common/CartFeedback";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
@@ -15,12 +15,17 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
-  const dispatch = useAppDispatch();
+  const add = useAddToCart();
   const id = String(product.id);
   const count = useAppSelector(state =>
     state.cart.items.find(item => item.product_id === id)?.quantity ?? 0
   );
   const stock = Number(product.stock);
+
+  const item = {
+    product_id: id, name: product.name, price: Number(product.price),
+    image: product.image, quantity: 1, stock,
+  };
 
   const discountPercent =
     product.old_price && Number(product.old_price) > Number(product.price)
@@ -34,7 +39,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
   return (
     <article
       className={cn(
-        "card-shine group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white",
+        "relative card-shine group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white",
         "transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform",
         "hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift",
         "active:translate-y-0 active:scale-[0.99] active:bg-slate-50",
@@ -84,15 +89,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
         type="button"
         disabled={!(stock > count)}
         aria-label={"Thêm " + product.name + " vào giỏ"}
-        className="mx-3 mb-3 flex min-h-10 items-center justify-center gap-1 rounded-lg bg-brand-600 px-1 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-600"
-        onClick={() => dispatch(addToCart({
-          product_id: id, name: product.name, price: Number(product.price),
-          image: product.image, quantity: 1, stock,
-        }))}
+        className="absolute left-1 top-1 z-[2] grid size-11 place-items-center rounded-full border border-brand-100 bg-white/95 text-brand-700 shadow-sm hover:bg-brand-50 disabled:text-slate-400"
+        onClick={event => add(item, event.currentTarget)}
       >
-        <ShoppingCart size={16} />
-        <span aria-live="polite">{!stock ? "Hết hàng" : count ? "Trong giỏ (" + count + ")" : "Thêm vào giỏ"}</span>
+        <ShoppingCart size={18} />
       </button>
+      <div className="mx-1.5 mb-2 flex sm:mx-3 sm:mb-3">
+        <DeliveryButton item={item} inCart={count} />
+      </div>
     </article>
   );
 };

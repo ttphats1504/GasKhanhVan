@@ -25,8 +25,8 @@ import PageHero from "@/components/common/PageHero";
 import Container from "@/components/common/Container";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addToCart } from "@/redux/slices/cartSlice";
+import { useAppSelector } from "@/redux/hooks";
+import { DeliveryButton, useAddToCart } from "@/components/common/CartFeedback";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/MotionBits";
 import { NextSeo } from "next-seo";
 import JsonLd from "@/components/seo/JsonLd";
@@ -75,7 +75,7 @@ const fetchTopProducts = async (excludeId: number | string) => {
 
 const ProductDetail = () => {
   const router = useRouter();
-  const dispatch = useAppDispatch();
+  const add = useAddToCart();
   const { slug } = router.query;
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [topProducts, setTopProducts] = useState<Product[]>([]);
@@ -85,29 +85,11 @@ const ProductDetail = () => {
   const [expand, setExpand] = useState(false);
   const [tab, setTab] = useState<"info" | "review">("info");
   const [quantity, setQuantity] = useState(1);
-  const [toast, setToast] = useState("");
 
   const inCart = useAppSelector(state =>
     state.cart.items.find(item => item.product_id === String(product?.id))?.quantity ?? 0
   );
   const remaining = Number(product?.stock) - inCart;
-  const handleAddToCart = () => {
-    if (!product) return;
-    dispatch(
-      addToCart({
-        product_id: String(product.id),
-        stock: Number(product.stock),
-        name: product.name,
-        price: Number(product.price),
-        quantity,
-        image: product.image,
-      }),
-    );
-    setQuantity(1);
-    setToast("Đã thêm " + quantity + " sản phẩm vào giỏ hàng!");
-    window.setTimeout(() => setToast(""), 2500);
-  };
-
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -217,6 +199,10 @@ const ProductDetail = () => {
   }
 
   const inStock = Number(product.stock) > 0;
+  const item = {
+    product_id: String(product.id), name: product.name, price: Number(product.price),
+    image: product.image, quantity, stock: Number(product.stock),
+  };
   const productUrl = absoluteUrl("/san-pham/" + product.slug);
   const productDesc =
     (typeof product.description === "string"
@@ -310,12 +296,6 @@ const ProductDetail = () => {
       </div>
 
       <Container className="py-5 md:py-8">
-        {toast ? (
-          <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
-            {toast}
-          </div>
-        ) : null}
-
         {/* Main + sticky right column (policy + top products) */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           {/* LEFT: gallery + buy box + tabs */}
@@ -428,22 +408,24 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       aria-label="Tăng"
-                      disabled={quantity >= remaining}
+                      disabled={quantity >= item.stock || quantity >= 99}
                       className="flex h-11 w-11 items-center justify-center text-slate-600 hover:bg-slate-50"
                       onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <Button
-                    size="lg"
-                    className="h-11 flex-1 gap-2"
-                    disabled={!inStock || quantity > remaining}
-                    onClick={handleAddToCart}
-                  >
-                    <ShoppingCart className="h-4 w-4" />
-                    {!inStock ? "Hết hàng" : quantity > remaining ? "Đã đạt giới hạn tồn kho" : "Thêm vào giỏ hàng"}
-                  </Button>
+                  <div className="flex w-full gap-2 sm:w-auto sm:min-w-[220px] sm:flex-1">
+                    <button type="button" aria-label="Thêm vào giỏ hàng" disabled={!inStock || quantity > remaining}
+                      className="grid size-11 shrink-0 place-items-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700 disabled:text-slate-400"
+                      onClick={event => {
+                        add(item, event.currentTarget);
+                        setQuantity(1);
+                      }}>
+                      <ShoppingCart size={20} />
+                    </button>
+                    <DeliveryButton item={item} inCart={inCart} />
+                  </div>
                 </div>
 
                 {product.description ? (

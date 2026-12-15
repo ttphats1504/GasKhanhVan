@@ -1,3 +1,4 @@
+import Link from "next/link";
 import MainLayout from "@/layouts/MainLayout";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearCart } from "@/redux/slices/cartSlice";
@@ -9,17 +10,14 @@ import {
   Card,
   Row,
   Col,
-  Divider,
   message,
-  List,
-  Image,
 } from "antd";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import { submitOrder, type CheckoutForm } from "@/apis/submitOrder";
 import formatCurrency from "@/utils/formatCurrency";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function CheckoutPage() {
   const [form] = Form.useForm();
@@ -78,10 +76,28 @@ export default function CheckoutPage() {
 
   return (
     <MainLayout>
-      <div style={{ padding: "20px" }}>
-        <Title level={2}>Thanh toán</Title>
-
-        <Row gutter={[24, 24]}>
+      <div className="mx-auto max-w-5xl py-3">
+        <h1 className="text-2xl font-extrabold">Đặt giao hàng</h1>
+        <p className="mb-5 mt-2 text-sm leading-relaxed text-slate-600">
+          Cửa hàng sẽ gọi xác nhận đơn và thời gian giao. Bạn không cần thanh toán trực tuyến.
+        </p>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} lg={10}>
+            <Card title="Sản phẩm giao" extra={<Link href="/gio-hang">Chỉnh sửa</Link>}>
+              <ul className="divide-y divide-slate-100">
+                {items.map(item => (
+                  <li key={item.product_id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{item.quantity} × {item.name}</span>
+                    <strong>{formatCurrency(item.price * item.quantity)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+                <span>Tạm tính</span>
+                <strong className="text-lg text-brand-700">{formatCurrency(totalAmount)}</strong>
+              </div>
+            </Card>
+          </Col>
           <Col xs={24} lg={14}>
             <Card title="Thông tin giao hàng">
               <Form
@@ -135,47 +151,13 @@ export default function CheckoutPage() {
                   block
                   style={{ height: 48 }}
                 >
-                  {loading ? "Đang gửi đơn…" : "Xác nhận đặt hàng"}
+                  {loading ? "Đang gửi…" : "Gửi yêu cầu giao hàng"}
                 </Button>
               </Form>
             </Card>
           </Col>
 
-          <Col xs={24} lg={10}>
-            <Card title="Đơn hàng của bạn">
-              <List
-                dataSource={items}
-                renderItem={(item) => (
-                  <List.Item>
-                    <List.Item.Meta
-                      avatar={
-                        <Image
-                          src={item.image || "/placeholder.png"}
-                          alt={item.name}
-                          width={50}
-                          height={50}
-                          style={{ objectFit: "cover", borderRadius: 4 }}
-                          preview={false}
-                        />
-                      }
-                      title={item.name}
-                      description={`SL: ${item.quantity} x ${formatCurrency(item.price)}`}
-                    />
-                    <Text strong style={{ color: "#F14A00" }}>
-                      {formatCurrency(item.price * item.quantity)}
-                    </Text>
-                  </List.Item>
-                )}
-              />
-              <Divider />
-              <Row justify="space-between">
-                <Title level={4}>Tổng cộng:</Title>
-                <Title level={3} style={{ color: "#F14A00", margin: 0 }}>
-                  {formatCurrency(totalAmount)}
-                </Title>
-              </Row>
-            </Card>
-          </Col>
+
         </Row>
       </div>
     </MainLayout>

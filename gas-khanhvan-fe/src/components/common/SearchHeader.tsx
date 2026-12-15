@@ -222,7 +222,9 @@ const SearchHeader = () => {
 
             <Link
               href="/gio-hang"
-              className="relative flex flex-col items-center rounded-lg px-2 py-1.5 text-slate-800 hover:bg-slate-50"
+              id="cart-link"
+              aria-label={"Giỏ hàng, " + cartTotalQuantity + " sản phẩm"}
+              className="relative flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl bg-brand-50 px-2 py-1.5 text-slate-800 hover:bg-slate-50"
             >
               <span className="relative">
                 <ShoppingCart className="h-5 w-5 md:h-[22px] md:w-[22px]" />
