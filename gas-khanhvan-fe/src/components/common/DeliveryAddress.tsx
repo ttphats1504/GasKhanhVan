@@ -1,5 +1,6 @@
 import { AutoComplete, Input, Select } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactElement } from "react";
+import styles from "@/styles/common/OrderGlass.module.scss";
 import divisions from "@/lib/vietnam-delivery-divisions.json";
 
 function normalizeLocality(name: string) {
@@ -29,6 +30,17 @@ type Props = {
   disabled: boolean;
   errors: Record<keyof PlaceFields, string>;
   inputClassName: string;
+};
+
+const popupProps = {
+  virtual: false,
+  popupClassName: styles.addressDropdown,
+  dropdownStyle: { zIndex: 1600 },
+  dropdownRender: (menu: ReactElement) => (
+    <div data-lenis-prevent onWheel={event => event.stopPropagation()}>
+      {menu}
+    </div>
+  ),
 };
 
 export default function DeliveryAddress({ value, onChange, disabled, errors, inputClassName }: Props) {
@@ -72,7 +84,7 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
       <div>
         <label htmlFor="delivery-address" className="font-semibold">Số nhà và tên đường</label>
         <AutoComplete id="delivery-address" className="w-full" value={value.street} disabled={disabled}
-          defaultActiveFirstOption={false} filterOption={false} dropdownStyle={{ zIndex: 1600 }}
+          defaultActiveFirstOption={false} filterOption={false} {...popupProps}
           open={!disabled && showSuggestions && !!current?.suggestions.length}
           options={(current?.suggestions ?? []).map(address => ({ value: address }))}
           onDropdownVisibleChange={setShowSuggestions}
@@ -107,7 +119,7 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
         <div className="min-w-0">
           <label htmlFor="province" className="font-semibold">Tỉnh/thành phố</label>
           <Select id="province" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
-            dropdownStyle={{ zIndex: 1600 }} placeholder="Chọn tỉnh/thành phố" options={provinceOptions}
+            {...popupProps} placeholder="Chọn tỉnh/thành phố" options={provinceOptions}
             value={value.province || undefined} disabled={disabled}
             aria-required="true" aria-invalid={!!errors.province} aria-describedby={errors.province ? "province-error" : undefined}
             onChange={province => onChange({ ...value, province, commune: "" })} />
@@ -116,7 +128,7 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
         <div className="min-w-0">
           <label htmlFor="commune" className="font-semibold">Phường/xã</label>
           <Select id="commune" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
-            dropdownStyle={{ zIndex: 1600 }} placeholder={selectedProvince ? "Chọn phường/xã" : "Chọn tỉnh/thành phố trước"}
+            {...popupProps} placeholder={selectedProvince ? "Chọn phường/xã" : "Chọn tỉnh/thành phố trước"}
             options={communeOptions} value={value.commune || undefined} disabled={disabled || !selectedProvince}
             aria-required="true" aria-invalid={!!errors.commune} aria-describedby={errors.commune ? "commune-error" : undefined}
             onChange={commune => onChange({ ...value, commune })} />

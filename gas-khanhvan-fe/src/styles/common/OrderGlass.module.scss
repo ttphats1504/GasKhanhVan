@@ -242,3 +242,7 @@
     backdrop-filter: none;
   }
 }
+
+.addressDropdown :global(.rc-virtual-list-holder) {
+  overscroll-behavior-y: contain;
+}
