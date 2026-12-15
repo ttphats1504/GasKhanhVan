@@ -1,47 +1,42 @@
 import { Request, Response } from 'express';
 import Order from '../models/OrderModel';
-import axios from 'axios';
+import Product from '../models/ProductModel';
+import { notifyOrder } from '../orderNotifications';
 
-interface OrderItem {
-  product_id: string;
-  name: string;
-  price: number;
-  quantity: number;
-}
+const clean = (value: unknown) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 
-interface CreateOrderBody {
-  customer_name: string;
-  phone: string;
-  address: string;
-  items: OrderItem[];
-}
-
-// POST /api/orders - Create new order
 export const createOrder = async (req: Request, res: Response) => {
   try {
-    const { customer_name, phone, address, items }: CreateOrderBody = req.body;
-
-    // Validate input
-    if (!customer_name || !phone || !address || !items || items.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Thiếu thông tin đặt hàng. Vui lòng điền đầy đủ họ tên, SĐT, địa chỉ và sản phẩm.',
-      });
+    const customer_name = clean(req.body?.customer_name);
+    const phone = clean(req.body?.phone);
+    const address = clean(req.body?.address);
+    const cart = req.body?.items;
+    if (!customer_name || customer_name.length > 255 || !address || address.length > 500 ||
+        !/^\d{10,11}$/.test(phone) || !Array.isArray(cart) || !cart.length || cart.length > 100) {
+      return res.status(400).json({ success: false, message: 'Vui lòng kiểm tra thông tin giao hàng và giỏ hàng.' });
     }
 
-    // Validate phone
-    if (!/^[0-9]{10,11}$/.test(phone)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Số điện thoại không hợp lệ.',
-      });
+    const ids = new Set<number>();
+    for (const item of cart) {
+      const id = Number(item?.product_id);
+      if (!['string', 'number'].includes(typeof item?.product_id) || !Number.isSafeInteger(id) ||
+          id < 1 || ids.has(id) || !Number.isInteger(item.quantity) || item.quantity < 1) {
+        return res.status(400).json({ success: false, message: 'Sản phẩm hoặc số lượng không hợp lệ.' });
+      }
+      ids.add(id);
     }
-
-    // Calculate total amount
-    const total_amount = items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
+    const products = await Product.findAll({
+      where: { id: Array.from(ids) }, attributes: ['id', 'name', 'price', 'stock', 'image'],
+    });
+    const items = [];
+    for (const item of cart) {
+      const product = products.find(p => p.id === Number(item.product_id));
+      if (!product || product.stock < item.quantity || Number(product.price) !== Number(item.price)) {
+        return res.status(409).json({ success: false, message: 'Giá hoặc tồn kho đã thay đổi. Vui lòng xóa sản phẩm và thêm lại vào giỏ.' });
+      }
+      items.push({ product_id: product.id, name: product.name, image: product.image, quantity: item.quantity, price: Number(product.price) });
+    }
+    const total_amount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     // Create order
     const order = await Order.create({
@@ -52,46 +47,23 @@ export const createOrder = async (req: Request, res: Response) => {
       items: JSON.stringify(items),
     });
 
-    // Trigger internal webhook (non-blocking)
-    triggerOrderWebhook(order.id);
+    const sent = await notifyOrder(order);
 
     return res.status(201).json({
       success: true,
       message: 'Đặt hàng thành công!',
       data: {
         order_id: order.id,
+        notification_sent: sent > 0,
         total_amount,
       },
     });
   } catch (error: any) {
-    console.error('Error creating order:', error);
+    console.error('Error creating order:', error.name);
     return res.status(500).json({
       success: false,
       message: 'Lỗi server khi tạo đơn hàng.',
     });
-  }
-};
-
-// Trigger internal webhook (non-blocking)
-const triggerOrderWebhook = async (order_id: number) => {
-  try {
-    const webhookUrl = `${process.env.SERVER_URL || 'http://localhost:3001'}/internal/webhook/order-created`;
-    
-    // Fire and forget - don't await
-    axios.post(
-      webhookUrl,
-      { order_id },
-      {
-        headers: {
-          'x-webhook-secret': process.env.WEBHOOK_SECRET || 'default-secret',
-        },
-        timeout: 10000,
-      }
-    ).catch((err) => {
-      console.error('Webhook trigger failed:', err.message);
-    });
-  } catch (error: any) {
-    console.error('Error triggering webhook:', error.message);
   }
 };
 

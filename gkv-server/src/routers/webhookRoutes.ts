@@ -1,3 +1,4 @@
+import { requireOrderSecret } from './requireOrderSecret';
 import express from 'express';
 import { handleOrderCreated, handleZaloBotWebhook, getRecentChatIds } from '../controllers/webhookController';
 import ZaloAdmin from '../models/ZaloAdminModel';
@@ -6,10 +7,12 @@ import axios from 'axios';
 const router = express.Router();
 
 // POST /internal/webhook/order-created
-router.post('/order-created', handleOrderCreated);
+router.post('/order-created', requireOrderSecret, handleOrderCreated);
 
 // POST /internal/webhook/zalo-bot - Receive messages from Zalo Bot
 router.post('/zalo-bot', handleZaloBotWebhook);
+
+router.use(requireOrderSecret);
 
 // GET /internal/webhook/recent-chats - Get recent chat_ids for testing
 router.get('/recent-chats', (req, res) => {

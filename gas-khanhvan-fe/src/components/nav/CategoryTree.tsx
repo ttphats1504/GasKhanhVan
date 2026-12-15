@@ -38,14 +38,14 @@ export default function CategoryTree({
 
   const [openKeys, setOpenKeys] = useState<string[]>(() => {
     const remembered = getCategoryOpenKeys();
-    return [...new Set([...remembered, ...routeOpen])];
+    return Array.from(new Set([...remembered, ...routeOpen]));
   });
 
   useEffect(() => {
     setOpenKeys((prev) => {
       const next = new Set([...prev, ...routeOpen]);
       const valid = new Set(nodes.map((n) => n.slug));
-      const merged = [...next].filter((k) => valid.has(k));
+      const merged = Array.from(next).filter((k) => valid.has(k));
       setCategoryOpenKeys(merged);
       return merged;
     });

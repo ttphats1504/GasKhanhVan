@@ -1,3 +1,4 @@
+import { requireOrderSecret } from './requireOrderSecret';
 import express from 'express';
 import {
   createOrder,
@@ -10,6 +11,8 @@ const router = express.Router();
 
 // POST /api/orders - Create new order
 router.post('/', createOrder);
+
+router.use(requireOrderSecret);
 
 // GET /api/orders - Get all orders
 router.get('/', getOrders);

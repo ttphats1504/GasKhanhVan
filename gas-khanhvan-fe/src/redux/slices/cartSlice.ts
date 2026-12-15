@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export interface CartItem {
   product_id: string;
@@ -6,6 +6,7 @@ export interface CartItem {
   price: number;
   quantity: number;
   image?: string;
+  stock?: number;
 }
 
 interface CartState {
@@ -22,7 +23,10 @@ const loadCartFromStorage = (): CartState => {
   try {
     const savedCart = localStorage.getItem('gkv_cart');
     if (savedCart) {
-      return JSON.parse(savedCart);
+      const items: CartItem[] = JSON.parse(savedCart).items.map((item: CartItem) => ({
+        ...item, product_id: String(item.product_id), price: Number(item.price),
+      }));
+      return { items, ...calculateTotals(items) };
     }
   } catch (error) {
     console.error('Error loading cart from localStorage:', error);
@@ -47,7 +51,7 @@ const calculateTotals = (items: CartItem[]) => {
   return { totalQuantity, totalAmount };
 };
 
-const initialState: CartState = loadCartFromStorage();
+const initialState: CartState = { items: [], totalQuantity: 0, totalAmount: 0 };
 
 const cartSlice = createSlice({
   name: 'cart',
@@ -57,8 +61,10 @@ const cartSlice = createSlice({
       const existingItem = state.items.find(
         (item) => item.product_id === action.payload.product_id
       );
+      if ((existingItem?.quantity ?? 0) + action.payload.quantity > (action.payload.stock ?? Infinity)) return;
       if (existingItem) {
-        existingItem.quantity += action.payload.quantity;
+        const quantity = existingItem.quantity + action.payload.quantity;
+        Object.assign(existingItem, action.payload, { quantity });
       } else {
         state.items.push({ ...action.payload });
       }
@@ -82,7 +88,7 @@ const cartSlice = createSlice({
       const item = state.items.find(
         (item) => item.product_id === action.payload
       );
-      if (item) {
+      if (item && item.quantity < (item.stock ?? Infinity)) {
         item.quantity += 1;
         const totals = calculateTotals(state.items);
         state.totalQuantity = totals.totalQuantity;

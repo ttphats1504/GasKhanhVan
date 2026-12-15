@@ -43,6 +43,7 @@ app.use(
       'https://gkv-admin-fe.vercel.app',
       'https://gaskhanhvanquan7.vercel.app',
       'https://www.gaskhanhvan.com',
+      'https://gaskhanhvan.com',
       'http://localhost:3000',
       'http://localhost:3002',
       'http://103.72.99.119:3001',

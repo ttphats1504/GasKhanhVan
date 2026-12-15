@@ -15,23 +15,18 @@ import {
   Image,
 } from "antd";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
-import handleAPI from "@/apis/handleAPI";
+import { useEffect, useRef, useState } from "react";
+import { submitOrder, type CheckoutForm } from "@/apis/submitOrder";
 import formatCurrency from "@/utils/formatCurrency";
 
 const { Title, Text } = Typography;
-
-interface CheckoutForm {
-  customer_name: string;
-  phone: string;
-  address: string;
-}
 
 export default function CheckoutPage() {
   const [form] = Form.useForm();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const submitted = useRef(false);
   const [mounted, setMounted] = useState(false);
 
   const { items, totalAmount } = useAppSelector((state) => state.cart);
@@ -42,7 +37,7 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || submitted.current) return;
     if (items.length === 0) {
       router.replace("/gio-hang");
     }
@@ -54,27 +49,19 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (submitted.current) return;
+    submitted.current = true;
     setLoading(true);
     try {
-      const orderData = {
-        customer_name: values.customer_name,
-        phone: values.phone,
-        address: values.address,
-        items: items.map((item) => ({
-          product_id: item.product_id,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-        })),
-      };
-
-      await handleAPI("/api/orders", "post", orderData);
-      message.success("Đặt hàng thành công! Chúng tôi sẽ liên hệ bạn sớm.");
+      const { id, needsCall } = await submitOrder(values, items);
       dispatch(clearCart());
-      router.push("/dat-hang-thanh-cong");
-    } catch (error: any) {
-      message.error(error?.message || "Đặt hàng thất bại. Vui lòng thử lại!");
-    } finally {
+      const url = "/dat-hang-thanh-cong?id=" + id + (needsCall ? "&contact=1" : "");
+      void router.replace(url).catch(() => window.location.replace(url));
+    } catch (error) {
+      submitted.current = false;
+      message.error(error instanceof Error && !(error instanceof TypeError)
+        ? error.message
+        : "Không kết nối được cửa hàng. Vui lòng kiểm tra kết nối.");
       setLoading(false);
     }
   };
@@ -94,21 +81,22 @@ export default function CheckoutPage() {
       <div style={{ padding: "20px" }}>
         <Title level={2}>Thanh toán</Title>
 
-        <Row gutter={24}>
+        <Row gutter={[24, 24]}>
           <Col xs={24} lg={14}>
             <Card title="Thông tin giao hàng">
               <Form
                 form={form}
+                disabled={loading}
                 layout="vertical"
                 onFinish={handleSubmit}
                 size="large"
               >
                 <Form.Item
                   name="customer_name"
-                  label="Họ và tên"
-                  rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
+                  label="Họ và tên người nhận"
+                  rules={[{ required: true, whitespace: true, message: "Vui lòng nhập họ tên!" }]}
                 >
-                  <Input placeholder="Nhập họ và tên" />
+                  <Input autoComplete="name" maxLength={255} placeholder="Nhập họ và tên" />
                 </Form.Item>
 
                 <Form.Item
@@ -122,17 +110,19 @@ export default function CheckoutPage() {
                     },
                   ]}
                 >
-                  <Input placeholder="Nhập số điện thoại" />
+                  <Input type="tel" autoComplete="tel" placeholder="Nhập số điện thoại" />
                 </Form.Item>
 
                 <Form.Item
                   name="address"
                   label="Địa chỉ giao hàng"
                   rules={[
-                    { required: true, message: "Vui lòng nhập địa chỉ!" },
+                    { required: true, whitespace: true, message: "Vui lòng nhập địa chỉ!" },
                   ]}
                 >
                   <Input.TextArea
+                    autoComplete="street-address"
+                    maxLength={500}
                     rows={3}
                     placeholder="Nhập địa chỉ giao hàng"
                   />
@@ -145,7 +135,7 @@ export default function CheckoutPage() {
                   block
                   style={{ height: 48 }}
                 >
-                  Xác nhận đặt hàng
+                  {loading ? "Đang gửi đơn…" : "Xác nhận đặt hàng"}
                 </Button>
               </Form>
             </Card>

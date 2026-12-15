@@ -73,6 +73,7 @@ export default function CartPage() {
           <InputNumber value={record.quantity} readOnly style={{ width: 50 }} />
           <Button
             size="small"
+            disabled={record.quantity >= record.stock}
             onClick={() => dispatch(increaseQuantity(record.product_id))}
           >
             +
@@ -96,6 +97,7 @@ export default function CartPage() {
         <Button
           type="text"
           danger
+          aria-label={"Xóa " + record.name}
           icon={<DeleteOutlined />}
           onClick={() => dispatch(removeFromCart(record.product_id))}
         />
@@ -129,12 +131,13 @@ export default function CartPage() {
           <ShoppingCartOutlined /> Giỏ hàng ({totalQuantity} sản phẩm)
         </Title>
 
-        <Row gutter={24}>
+        <Row gutter={[24, 24]}>
           <Col xs={24} lg={16}>
             <Table
               columns={columns}
               dataSource={items}
               rowKey="product_id"
+              scroll={{ x: 650 }}
               pagination={false}
             />
             <Button

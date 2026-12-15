@@ -108,7 +108,7 @@ export function Pressable({
   children,
   className,
   ...props
-}: HTMLMotionProps<"div">) {
+}: Omit<HTMLMotionProps<"div">, "children"> & { children?: ReactNode }) {
   const reduce = useReducedMotion();
 
   if (reduce) {

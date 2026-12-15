@@ -2,7 +2,7 @@ import axios from 'axios'
 import {config} from 'process'
 import queryString from 'query-string'
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL || `http://localhost:3002`
+const baseURL = process.env.NEXT_PUBLIC_API_URL || `http://localhost:3001`
 
 const axiosClient = axios.create({
   baseURL,
@@ -32,7 +32,7 @@ axiosClient.interceptors.response.use(
   },
   (error) => {
     const {response} = error
-    return Promise.reject(response.data)
+    return Promise.reject(response?.data ?? error)
   }
 )
 

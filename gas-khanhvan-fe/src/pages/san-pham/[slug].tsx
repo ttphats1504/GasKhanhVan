@@ -25,7 +25,7 @@ import PageHero from "@/components/common/PageHero";
 import Container from "@/components/common/Container";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAppDispatch } from "@/redux/hooks";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart } from "@/redux/slices/cartSlice";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/MotionBits";
 import { NextSeo } from "next-seo";
@@ -87,17 +87,23 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [toast, setToast] = useState("");
 
+  const inCart = useAppSelector(state =>
+    state.cart.items.find(item => item.product_id === String(product?.id))?.quantity ?? 0
+  );
+  const remaining = Number(product?.stock) - inCart;
   const handleAddToCart = () => {
     if (!product) return;
     dispatch(
       addToCart({
-        product_id: product.id,
+        product_id: String(product.id),
+        stock: Number(product.stock),
         name: product.name,
-        price: product.price,
+        price: Number(product.price),
         quantity,
         image: product.image,
       }),
     );
+    setQuantity(1);
     setToast("Đã thêm " + quantity + " sản phẩm vào giỏ hàng!");
     window.setTimeout(() => setToast(""), 2500);
   };
@@ -422,6 +428,7 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       aria-label="Tăng"
+                      disabled={quantity >= remaining}
                       className="flex h-11 w-11 items-center justify-center text-slate-600 hover:bg-slate-50"
                       onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                     >
@@ -431,11 +438,11 @@ const ProductDetail = () => {
                   <Button
                     size="lg"
                     className="h-11 flex-1 gap-2"
-                    disabled={!inStock}
+                    disabled={!inStock || quantity > remaining}
                     onClick={handleAddToCart}
                   >
                     <ShoppingCart className="h-4 w-4" />
-                    {inStock ? "Thêm vào giỏ hàng" : "Hết hàng"}
+                    {!inStock ? "Hết hàng" : quantity > remaining ? "Đã đạt giới hạn tồn kho" : "Thêm vào giỏ hàng"}
                   </Button>
                 </div>
 
