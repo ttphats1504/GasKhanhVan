@@ -1,0 +1,57 @@
+import { AutoComplete, Input } from "antd";
+import { useEffect, useState } from "react";
+
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+  invalid: boolean;
+  inputClassName: string;
+};
+
+export default function DeliveryAddress({ value, onChange, disabled, invalid, inputClassName }: Props) {
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<{ query: string; suggestions: string[]; unavailable: boolean }>();
+
+  useEffect(() => {
+    const term = query.trim();
+    if (disabled || term.length < 3 || term.length > 160) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/address-suggestions?" + new URLSearchParams({ q: term }), {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error();
+        const { suggestions } = await response.json();
+        if (!controller.signal.aborted) setResult({ query, suggestions, unavailable: false });
+      } catch {
+        if (!controller.signal.aborted) setResult({ query, suggestions: [], unavailable: true });
+      }
+    }, 350);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, disabled]);
+
+  const current = query === result?.query && query === value ? result : undefined;
+  return (
+    <>
+      <AutoComplete className="w-full" value={value} disabled={disabled} defaultActiveFirstOption={false}
+        options={(current?.suggestions ?? []).map(address => ({ value: address }))}
+        onChange={onChange} onSearch={setQuery} onSelect={() => setQuery("")}>
+        <Input id="delivery-address" name="address" className={inputClassName}
+          autoComplete="street-address" maxLength={500}
+          placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"
+          aria-required="true" aria-invalid={invalid}
+          aria-describedby={invalid ? "delivery-address-error delivery-address-help" : "delivery-address-help"} />
+      </AutoComplete>
+      <p id="delivery-address-help" className="mt-1 text-xs text-slate-600">
+        {current?.unavailable ? "Gợi ý chưa khả dụng. Bạn có thể nhập đầy đủ địa chỉ."
+          : "Gõ tên đường để chọn gợi ý, rồi bổ sung số nhà hoặc căn hộ nếu cần."}
+      </p>
+    </>
+  );
+}

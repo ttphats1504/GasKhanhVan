@@ -4,6 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { submitContact, type ContactDetails } from "@/apis/submitContact";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearCart } from "@/redux/slices/cartSlice";
+import DeliveryAddress from "@/components/common/DeliveryAddress";
 import formatCurrency from "@/utils/formatCurrency";
 import styles from "@/styles/common/OrderGlass.module.scss";
 
@@ -128,12 +129,8 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
             </div>
             <div>
               <label htmlFor="delivery-address" className="font-semibold">Địa chỉ giao hàng</label>
-              <input id="delivery-address" className={field} name="address" autoComplete="street-address"
-                placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố" maxLength={500}
-                disabled={pending} value={details.address} aria-required="true"
-                aria-invalid={submitted && !!fieldErrors.address}
-                aria-describedby={submitted && fieldErrors.address ? "delivery-address-error" : undefined}
-                onChange={e => setDetails({ ...details, address: e.target.value })} />
+              <DeliveryAddress value={details.address} disabled={pending} invalid={submitted && !!fieldErrors.address}
+                inputClassName={field} onChange={address => setDetails({ ...details, address })} />
               {submitted && fieldErrors.address && <p id="delivery-address-error" role="alert" className="text-sm text-red-700">{fieldErrors.address}</p>}
             </div>
             {error && <p role="alert" className="text-red-700">{error}</p>}
