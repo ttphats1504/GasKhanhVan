@@ -11,6 +11,7 @@ type Props = {
 
 export default function DeliveryAddress({ value, onChange, disabled, invalid, inputClassName }: Props) {
   const [query, setQuery] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [result, setResult] = useState<{ query: string; suggestions: string[]; unavailable: boolean }>();
 
   useEffect(() => {
@@ -40,12 +41,24 @@ export default function DeliveryAddress({ value, onChange, disabled, invalid, in
   const describedBy = [invalid ? "delivery-address-error" : "", current?.unavailable ? "delivery-address-status" : ""].filter(Boolean).join(" ");
   return (
     <>
-      <AutoComplete className="w-full" value={value} disabled={disabled} defaultActiveFirstOption={false}
+      <AutoComplete id="delivery-address" className="w-full" value={value} disabled={disabled} defaultActiveFirstOption={false}
         options={(current?.suggestions ?? []).map(address => ({ value: address }))}
-        onChange={onChange} onSearch={setQuery} onSelect={() => setQuery("")}>
-        <Input id="delivery-address" name="address" className={inputClassName}
+        filterOption={false}
+        dropdownStyle={{ zIndex: 1600 }}
+        open={!disabled && showSuggestions && !!current?.suggestions.length}
+        onOpenChange={setShowSuggestions}
+        onChange={address => {
+          onChange(address);
+          setQuery(address);
+          setShowSuggestions(true);
+        }}
+        onSelect={() => {
+          setQuery("");
+          setShowSuggestions(false);
+        }}>
+        <Input name="address" className={inputClassName}
           autoComplete="street-address" maxLength={500}
-          placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"
+          placeholder="Nhập tên đường, ví dụ Nguyễn Thị Thập"
           aria-required="true" aria-invalid={invalid}
           aria-describedby={describedBy || undefined} />
       </AutoComplete>
