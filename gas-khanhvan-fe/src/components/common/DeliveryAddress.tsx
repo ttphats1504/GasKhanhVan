@@ -37,6 +37,7 @@ export default function DeliveryAddress({ value, onChange, disabled, invalid, in
   }, [query, disabled]);
 
   const current = query === result?.query && query === value ? result : undefined;
+  const describedBy = [invalid ? "delivery-address-error" : "", current?.unavailable ? "delivery-address-status" : ""].filter(Boolean).join(" ");
   return (
     <>
       <AutoComplete className="w-full" value={value} disabled={disabled} defaultActiveFirstOption={false}
@@ -46,12 +47,13 @@ export default function DeliveryAddress({ value, onChange, disabled, invalid, in
           autoComplete="street-address" maxLength={500}
           placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"
           aria-required="true" aria-invalid={invalid}
-          aria-describedby={invalid ? "delivery-address-error delivery-address-help" : "delivery-address-help"} />
+          aria-describedby={describedBy || undefined} />
       </AutoComplete>
-      <p id="delivery-address-help" className="mt-1 text-xs text-slate-600">
-        {current?.unavailable ? "Gợi ý chưa khả dụng. Bạn có thể nhập đầy đủ địa chỉ."
-          : "Gõ tên đường để chọn gợi ý, rồi bổ sung số nhà hoặc căn hộ nếu cần."}
-      </p>
+      {current?.unavailable && (
+        <p id="delivery-address-status" role="status" className="mt-1 text-xs text-slate-600">
+          Gợi ý chưa khả dụng. Bạn có thể nhập đầy đủ địa chỉ.
+        </p>
+      )}
     </>
   );
 }
