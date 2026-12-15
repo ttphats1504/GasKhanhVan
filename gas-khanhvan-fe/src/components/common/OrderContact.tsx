@@ -26,25 +26,41 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
   const [step, setStep] = useState<"closed" | "contact" | "pending" | "success">("closed");
   const [details, setDetails] = useState<ContactDetails>({ customer_name: "", phone: "", address: "" });
   const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const sending = useRef(false);
   const token = useRef<string>();
   const pending = step === "pending";
 
+  const phone = details.phone.trim().replace(/[\s.()-]/g, "").replace(/^\+84/, "0");
+  const fieldErrors = {
+    customer_name: details.customer_name.trim() ? "" : "Vui lòng nhập họ và tên.",
+    phone: !phone ? "Vui lòng nhập số điện thoại." : /^0\d{9,10}$/.test(phone) ? "" : "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0901234567.",
+    address: details.address.trim() ? "" : "Vui lòng nhập địa chỉ giao hàng.",
+  };
+
   function open() {
     if (!items.length) return;
     setError("");
+    setSubmitted(false);
     setStep("contact");
   }
 
   async function confirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current || !items.length) return;
+    setSubmitted(true);
+    setError("");
+    const invalidField = Object.entries(fieldErrors).find(([, message]) => message);
+    if (invalidField) {
+      formRef.current?.querySelector<HTMLInputElement>(`input[name="${invalidField[0]}"]`)?.focus();
+      return;
+    }
     sending.current = true;
     setStep("pending");
-    setError("");
     try {
       token.current ??= window.crypto.randomUUID?.();
-      await submitContact(details, items, token.current);
+      await submitContact({ ...details, phone }, items, token.current);
       token.current = undefined;
       setStep("success");
       setDetails({ customer_name: "", phone: "", address: "" });
@@ -83,7 +99,7 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
             <button type="button" className={action} onClick={() => setStep("closed")}>Đóng</button>
           </div>
         ) : (
-          <form onSubmit={confirm} className="grid grid-cols-1 gap-3 pt-2 lg:gap-4" data-lenis-prevent>
+          <form ref={formRef} noValidate onSubmit={confirm} className="grid grid-cols-1 gap-3 pt-2 lg:gap-4" data-lenis-prevent>
             <div className="rounded-2xl border border-white bg-white/55 p-3 text-sm shadow-sm lg:p-4">
               <ul className="max-h-[18dvh] space-y-1 overflow-y-auto [overflow-wrap:anywhere]">
                 {items.map(item => <li key={item.product_id}>{item.quantity} × {item.name}</li>)}
@@ -92,21 +108,34 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
                 Tạm tính <strong className="text-brand-700 lg:text-base">{formatCurrency(totalAmount)}</strong>
               </div>
             </div>
-            <label className="font-semibold">Họ và tên
-              <input className={field} name="customer_name" autoComplete="name" required maxLength={255}
-                pattern=".*\S.*" title="Vui lòng nhập họ và tên" disabled={pending} value={details.customer_name}
+            <div>
+              <label htmlFor="delivery-name" className="font-semibold">Họ và tên</label>
+              <input id="delivery-name" className={field} name="customer_name" autoComplete="name" maxLength={255}
+                disabled={pending} value={details.customer_name} aria-required="true"
+                aria-invalid={submitted && !!fieldErrors.customer_name}
+                aria-describedby={submitted && fieldErrors.customer_name ? "delivery-name-error" : undefined}
                 onChange={e => setDetails({ ...details, customer_name: e.target.value })} />
-            </label>
-            <label className="font-semibold">Số điện thoại
-              <input className={field} name="phone" type="tel" autoComplete="tel" inputMode="numeric" required
-                pattern="[0-9]{10,11}" title="Nhập 10 hoặc 11 chữ số" disabled={pending} value={details.phone}
+              {submitted && fieldErrors.customer_name && <p id="delivery-name-error" role="alert" className="text-sm text-red-700">{fieldErrors.customer_name}</p>}
+            </div>
+            <div>
+              <label htmlFor="delivery-phone" className="font-semibold">Số điện thoại</label>
+              <input id="delivery-phone" className={field} name="phone" type="tel" autoComplete="tel" inputMode="tel"
+                disabled={pending} value={details.phone} aria-required="true"
+                aria-invalid={submitted && !!fieldErrors.phone}
+                aria-describedby={submitted && fieldErrors.phone ? "delivery-phone-error" : undefined}
                 onChange={e => setDetails({ ...details, phone: e.target.value })} />
-            </label>
-            <label className="font-semibold">Địa chỉ giao hàng
-              <input className={field} name="address" autoComplete="street-address" required maxLength={500}
-                pattern=".*\S.*" title="Vui lòng nhập địa chỉ" disabled={pending} value={details.address}
+              {submitted && fieldErrors.phone && <p id="delivery-phone-error" role="alert" className="text-sm text-red-700">{fieldErrors.phone}</p>}
+            </div>
+            <div>
+              <label htmlFor="delivery-address" className="font-semibold">Địa chỉ giao hàng</label>
+              <input id="delivery-address" className={field} name="address" autoComplete="street-address"
+                placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố" maxLength={500}
+                disabled={pending} value={details.address} aria-required="true"
+                aria-invalid={submitted && !!fieldErrors.address}
+                aria-describedby={submitted && fieldErrors.address ? "delivery-address-error" : undefined}
                 onChange={e => setDetails({ ...details, address: e.target.value })} />
-            </label>
+              {submitted && fieldErrors.address && <p id="delivery-address-error" role="alert" className="text-sm text-red-700">{fieldErrors.address}</p>}
+            </div>
             {error && <p role="alert" className="text-red-700">{error}</p>}
             <button type="submit" disabled={pending || !items.length} className={action}>
               {pending ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
