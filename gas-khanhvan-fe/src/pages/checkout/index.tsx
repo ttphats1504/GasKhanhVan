@@ -1,3 +1,4 @@
+import { OrderContactButton } from "@/components/common/OrderContact";
 import { useMobileCart } from "@/components/common/CartFeedback";
 import Link from "next/link";
 import MainLayout from "@/layouts/MainLayout";
@@ -98,6 +99,7 @@ export default function CheckoutPage() {
                 <span>Tạm tính</span>
                 <strong className="text-lg text-brand-700">{formatCurrency(totalAmount)}</strong>
               </div>
+              <OrderContactButton className="mt-4 w-full" />
             </Card>
           </Col>
           <Col xs={24} lg={14}>

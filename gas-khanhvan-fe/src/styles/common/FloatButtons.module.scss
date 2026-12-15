@@ -284,3 +284,8 @@
 }
 
 
+
+@media (max-width: 1023px) {
+  .floatButtonGroup { display: none; }
+  .backTopBtn { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+}

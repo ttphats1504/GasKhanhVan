@@ -1,3 +1,5 @@
+import { OrderContactButton } from "@/components/common/OrderContact";
+import glass from "@/styles/common/OrderGlass.module.scss";
 import ClearCartButton from "@/components/common/ClearCartButton";
 import { createContext, useContext, useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import { useRouter } from "next/router";
@@ -57,7 +59,7 @@ export function AddButton({ item, inCart, onAdded }: {
         add(item, event.currentTarget);
         onAdded?.();
       }}
-      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-brand-700 px-1 py-1 text-xs font-bold leading-tight text-white transition hover:bg-brand-800 active:scale-95 disabled:bg-slate-200 disabled:text-slate-600 motion-reduce:transform-none sm:text-sm">
+      className={glass.primary + " flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1 py-1 text-xs font-bold leading-tight disabled:bg-slate-200 disabled:text-slate-600 sm:text-sm"}>
       <ShoppingCart size={16} className="shrink-0 max-[350px]:hidden" />
       {!stock ? "Hết hàng" : disabled ? "Đã đạt tối đa" : "Thêm vào giỏ"}
     </button>
@@ -93,20 +95,26 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
       <MobileCart.Provider value={openCart}>{children}</MobileCart.Provider>
       {showBar && (
         <div className="h-[calc(5rem+env(safe-area-inset-bottom))] lg:hidden">
-          <button id="floating-cart" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-            className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[1020] mx-auto flex min-h-14 max-w-md items-center justify-between gap-2 rounded-2xl bg-brand-700 px-4 py-3 text-white shadow-[0_6px_24px_#7c2d1240] motion-safe:animate-in motion-safe:slide-in-from-bottom-4">
-            <span className="flex items-center gap-2 text-sm font-bold">
-              <ShoppingCart size={20} /> Giỏ hàng
-              <span key={totalQuantity} className="min-w-6 rounded-full bg-white px-1.5 py-1 text-xs text-brand-800 motion-safe:animate-pop-in">{totalQuantity}</span>
-            </span>
-            <span aria-live="polite" className="flex items-center gap-1 text-sm font-bold">{formatCurrency(totalAmount)} <ChevronUp size={16} /></span>
-          </button>
+          <div className={glass.bar + " fixed inset-x-2 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[1020] mx-auto max-w-md motion-safe:animate-in motion-safe:slide-in-from-bottom-4"}>
+            <button id="floating-cart" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
+              className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl text-slate-900">
+              <ShoppingCart size={20} className="shrink-0 text-brand-700 max-[359px]:hidden" />
+              <span className="min-w-0 text-left">
+                <span className="flex items-center gap-1 text-xs font-semibold">
+                  Giỏ hàng
+                  <span key={totalQuantity} className="rounded-full bg-brand-700 px-1.5 text-white motion-safe:animate-pop-in">{totalQuantity}</span>
+                </span>
+                <strong aria-live="polite" className="block text-sm [overflow-wrap:anywhere]">{formatCurrency(totalAmount)}</strong>
+              </span>
+              <ChevronUp size={16} className="shrink-0" />
+            </button>
+            <OrderContactButton />
+          </div>
         </div>
       )}
-      <Drawer placement="bottom" height="min(82dvh, 680px)" open={open} onClose={() => setOpen(false)}
+      <Drawer rootClassName={glass.drawer} placement="bottom" height="min(82dvh, 680px)" open={open} onClose={() => setOpen(false)}
         extra={open && totalQuantity > 0 ? <ClearCartButton /> : null}
         zIndex={1200} title={"Giỏ hàng (" + totalQuantity + ")"}
-        styles={{ content: { borderRadius: "22px 22px 0 0" }, body: { background: "#f8fafc", padding: 12, overscrollBehavior: "contain" } }}
         footer={
           <div className="pb-[env(safe-area-inset-bottom)]">
             {totalQuantity > 0 && (
@@ -114,11 +122,14 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
                 Tạm tính <strong aria-live="polite">{formatCurrency(totalAmount)}</strong>
               </div>
             )}
-            {totalQuantity > 0 && pathname !== "/checkout" && (
-              <Link href="/checkout" className="flex min-h-12 items-center justify-center rounded-xl bg-brand-700 font-bold !text-white">
-                Đặt giao hàng ngay
-              </Link>
-            )}
+            <div className="flex gap-2">
+              <OrderContactButton className="min-w-0 flex-1" />
+              {totalQuantity > 0 && pathname !== "/checkout" && (
+                <Link href="/checkout" className={glass.primary + " flex min-h-12 flex-1 items-center justify-center rounded-2xl px-2 text-center text-sm font-bold"}>
+                  Đặt giao hàng ngay
+                </Link>
+              )}
+            </div>
             <button className="min-h-11 w-full font-semibold text-brand-700" onClick={() => setOpen(false)}>
               {pathname === "/checkout" ? "Quay lại thông tin giao hàng" : "Chọn thêm sản phẩm"}
             </button>

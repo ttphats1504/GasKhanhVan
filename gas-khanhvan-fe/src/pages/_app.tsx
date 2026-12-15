@@ -9,6 +9,7 @@ import { DefaultSeo } from "next-seo";
 import { ConfigProvider } from "antd";
 import { StyleProvider } from "@ant-design/cssinjs";
 import { CartFeedbackProvider } from "@/components/common/CartFeedback";
+import { OrderContactProvider } from "@/components/common/OrderContact";
 import FloatButtons from "@/components/common/FloatButtons";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import { useRouter } from "next/router";
@@ -140,10 +141,12 @@ export default function App({ Component, pageProps }: AppProps) {
         <ConfigProvider theme={antdTheme}>
           <SmoothScrollProvider>
             <main className={`${beVietnam.variable} ${beVietnam.className}`}>
-              <CartFeedbackProvider key={router.pathname}>
-                {!["/gio-hang", "/checkout", "/dat-hang-thanh-cong"].includes(router.pathname) && <FloatButtons />}
-                <Component {...pageProps} />
-              </CartFeedbackProvider>
+              <OrderContactProvider key={router.pathname}>
+                <CartFeedbackProvider>
+                  {!["/gio-hang", "/checkout", "/dat-hang-thanh-cong"].includes(router.pathname) && <FloatButtons />}
+                  <Component {...pageProps} />
+                </CartFeedbackProvider>
+              </OrderContactProvider>
             </main>
           </SmoothScrollProvider>
         </ConfigProvider>
