@@ -1,14 +1,27 @@
-import { AutoComplete, Input } from "antd";
+import { AutoComplete, Input, Select } from "antd";
 import { useEffect, useState } from "react";
+import divisions from "@/lib/vietnam-delivery-divisions.json";
+
+function normalizeLocality(name: string) {
+  const normalized = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/^(thanh pho|tinh|phuong|xa|dac khu|tp\.?)\s+/, "").trim();
+  return normalized === "hcm" || normalized === "tphcm" || normalized === "sai gon" ? "ho chi minh" : normalized;
+}
+
+function localityMatches(name: string, query: string) {
+  return normalizeLocality(name).includes(normalizeLocality(query));
+}
+
+const provinces = divisions.provinces;
+const provinceOptions = provinces.map(province => ({ value: province.name, label: province.name }));
 
 export type AddressFields = {
-  house: string;
   street: string;
   commune: string;
   province: string;
 };
 
-type PlaceFields = Omit<AddressFields, "house">;
+type PlaceFields = AddressFields;
 
 type Props = {
   value: AddressFields;
@@ -48,16 +61,16 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
 
   const current = query === result?.query && query === value.street ? result : undefined;
   const describedBy = [errors.street ? "street-error" : "", current?.unavailable ? "delivery-address-status" : ""].filter(Boolean).join(" ");
-  const localityFields = [
-    { name: "commune", label: "Phường/xã", autocomplete: "address-level2" },
-    { name: "province", label: "Tỉnh/thành phố", autocomplete: "address-level1" },
-  ] as const;
+  const selectedProvince = provinces.find(province => province.name === value.province);
+  const communeOptions = (selectedProvince?.wards ?? []).map(name => ({ value: name, label: name }));
+  const filterLocality = (input: string, option?: { label: string }) =>
+    !!option && localityMatches(option.label, input);
 
   return (
     <fieldset className="grid min-w-0 gap-3">
       <legend className="mb-2 font-semibold">Địa chỉ giao hàng</legend>
       <div>
-        <label htmlFor="delivery-address" className="font-semibold">Tên đường hoặc thôn/ấp</label>
+        <label htmlFor="delivery-address" className="font-semibold">Số nhà và tên đường</label>
         <AutoComplete id="delivery-address" className="w-full" value={value.street} disabled={disabled}
           defaultActiveFirstOption={false} filterOption={false} dropdownStyle={{ zIndex: 1600 }}
           open={!disabled && showSuggestions && !!current?.suggestions.length}
@@ -71,18 +84,18 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
           onSelect={selection => {
             const place = current?.places?.[selection];
             const streetLine = place?.street || selection.split(",")[0].trim();
-            const numbered = streetLine.match(/^(\d+[A-Za-z\d./-]*)\s+(.+)$/);
-            onChange({
-              house: value.house || numbered?.[1] || "",
-              street: numbered?.[2] || streetLine,
-              commune: place?.commune || value.commune,
-              province: place?.province || value.province,
-            });
+            const province = place?.province
+              ? provinces.find(item => normalizeLocality(item.name) === normalizeLocality(place.province))
+              : selectedProvince;
+            const commune = place?.commune
+              ? province?.wards.find(name => normalizeLocality(name) === normalizeLocality(place.commune))
+              : province?.wards.find(name => name === value.commune);
+            onChange({ street: streetLine, province: province?.name ?? "", commune: commune ?? "" });
             setQuery("");
             setShowSuggestions(false);
           }}>
-          <Input name="street" className={inputClassName} maxLength={180}
-            placeholder="Ví dụ Nguyễn Thị Thập" aria-required="true" aria-invalid={!!errors.street}
+          <Input name="street" className={inputClassName} maxLength={250}
+            placeholder="Ví dụ 91 Nguyễn Thị Thập" aria-required="true" aria-invalid={!!errors.street}
             aria-describedby={describedBy || undefined} />
         </AutoComplete>
         {errors.street && <p id="street-error" role="alert" className="text-sm text-red-700">{errors.street}</p>}
@@ -90,23 +103,25 @@ export default function DeliveryAddress({ value, onChange, disabled, errors, inp
           Gợi ý chưa khả dụng. Bạn có thể nhập địa chỉ bằng tay.
         </p>}
       </div>
-      <div>
-        <label htmlFor="delivery-house" className="font-semibold">Số nhà, hẻm hoặc căn hộ</label>
-        <input id="delivery-house" name="house" className={inputClassName} value={value.house}
-          maxLength={100} disabled={disabled} autoComplete="address-line2" placeholder="Nếu có"
-          onChange={event => onChange({ ...value, house: event.target.value })} />
-      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {localityFields.map(({ name, label, autocomplete }) => (
-          <div key={name} className="min-w-0">
-            <label htmlFor={name} className="font-semibold">{label}</label>
-            <input id={name} name={name} className={inputClassName} value={value[name]}
-              maxLength={100} disabled={disabled} autoComplete={autocomplete}
-              aria-required="true" aria-invalid={!!errors[name]} aria-describedby={errors[name] ? name + "-error" : undefined}
-              onChange={event => onChange({ ...value, [name]: event.target.value })} />
-            {errors[name] && <p id={name + "-error"} role="alert" className="text-sm text-red-700">{errors[name]}</p>}
-          </div>
-        ))}
+        <div className="min-w-0">
+          <label htmlFor="province" className="font-semibold">Tỉnh/thành phố</label>
+          <Select id="province" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
+            dropdownStyle={{ zIndex: 1600 }} placeholder="Chọn tỉnh/thành phố" options={provinceOptions}
+            value={value.province || undefined} disabled={disabled}
+            aria-required="true" aria-invalid={!!errors.province} aria-describedby={errors.province ? "province-error" : undefined}
+            onChange={province => onChange({ ...value, province, commune: "" })} />
+          {errors.province && <p id="province-error" role="alert" className="text-sm text-red-700">{errors.province}</p>}
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="commune" className="font-semibold">Phường/xã</label>
+          <Select id="commune" className="mt-1 w-full" size="large" showSearch filterOption={filterLocality}
+            dropdownStyle={{ zIndex: 1600 }} placeholder={selectedProvince ? "Chọn phường/xã" : "Chọn tỉnh/thành phố trước"}
+            options={communeOptions} value={value.commune || undefined} disabled={disabled || !selectedProvince}
+            aria-required="true" aria-invalid={!!errors.commune} aria-describedby={errors.commune ? "commune-error" : undefined}
+            onChange={commune => onChange({ ...value, commune })} />
+          {errors.commune && <p id="commune-error" role="alert" className="text-sm text-red-700">{errors.commune}</p>}
+        </div>
       </div>
     </fieldset>
   );

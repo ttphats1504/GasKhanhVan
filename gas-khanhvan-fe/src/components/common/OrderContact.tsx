@@ -8,7 +8,7 @@ import DeliveryAddress, { type AddressFields } from "@/components/common/Deliver
 import formatCurrency from "@/utils/formatCurrency";
 import styles from "@/styles/common/OrderGlass.module.scss";
 
-const emptyAddress: AddressFields = { house: "", street: "", commune: "", province: "" };
+const emptyAddress: AddressFields = { street: "", commune: "", province: "" };
 
 const ContactContext = createContext<() => void>(() => {});
 const action = styles.primary + " flex w-full min-h-12 items-center justify-center rounded-2xl px-3 text-sm font-bold disabled:bg-slate-200 disabled:text-slate-600";
@@ -38,9 +38,9 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
 
   const phone = details.phone.trim().replace(/[\s.()-]/g, "").replace(/^\+84/, "0");
   const addressErrors = {
-    street: address.street.trim() ? "" : "Vui lòng nhập tên đường hoặc thôn/ấp.",
-    commune: address.commune.trim() ? "" : "Vui lòng nhập phường hoặc xã.",
-    province: address.province.trim() ? "" : "Vui lòng nhập tỉnh hoặc thành phố.",
+    street: address.street.trim() ? "" : "Vui lòng nhập số nhà và tên đường hoặc thôn/ấp.",
+    province: address.province ? "" : "Vui lòng chọn tỉnh hoặc thành phố.",
+    commune: address.commune ? "" : "Vui lòng chọn phường hoặc xã.",
   };
   const fieldErrors = {
     customer_name: details.customer_name.trim() ? "" : "Vui lòng nhập họ và tên.",
@@ -62,15 +62,14 @@ export function OrderContactProvider({ children }: { children: ReactNode }) {
     setError("");
     const invalidField = Object.entries(fieldErrors).find(([, message]) => message);
     if (invalidField) {
-      formRef.current?.querySelector<HTMLInputElement>(`input[name="${invalidField[0]}"]`)?.focus();
+      formRef.current?.querySelector<HTMLInputElement>(`input[name="${invalidField[0]}"], input#${invalidField[0]}`)?.focus();
       return;
     }
     sending.current = true;
     setStep("pending");
     try {
       token.current ??= window.crypto.randomUUID?.();
-      const streetLine = [address.house, address.street].map(part => part.trim()).filter(Boolean).join(" ");
-      const fullAddress = [streetLine, address.commune.trim(), address.province.trim()].join(", ");
+      const fullAddress = [address.street.trim(), address.commune, address.province].join(", ");
       await submitContact({ ...details, phone, address: fullAddress }, items, token.current);
       token.current = undefined;
       setStep("success");
