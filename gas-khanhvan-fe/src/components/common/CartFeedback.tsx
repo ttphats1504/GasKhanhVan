@@ -1,15 +1,20 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import { CircleCheck } from "lucide-react";
-import { useAppDispatch } from "@/redux/hooks";
+import { Drawer } from "antd";
+import CartItems from "./CartItems";
+import formatCurrency from "@/utils/formatCurrency";
+import { CircleCheck, ChevronUp, ShoppingCart } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart, type CartItem } from "@/redux/slices/cartSlice";
 
 const CartFeedback = createContext<(item: CartItem, source: HTMLElement) => void>(() => {});
-export const useAddToCart = () => useContext(CartFeedback);
+const MobileCart = createContext<MouseEventHandler<HTMLAnchorElement>>(() => {});
+export const useMobileCart = () => useContext(MobileCart);
 
 function animateAddition(source: HTMLElement, quantity: number) {
-  const target = document.getElementById("cart-link");
+  const floating = document.getElementById("floating-cart");
+  const target = floating?.offsetWidth ? floating : document.getElementById("cart-link");
   if (!target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const from = source.getBoundingClientRect();
   const to = target.getBoundingClientRect();
@@ -36,35 +41,39 @@ function animateAddition(source: HTMLElement, quantity: number) {
   };
 }
 
-export function DeliveryButton({ item, inCart }: { item: CartItem; inCart: number }) {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const [opening, setOpening] = useState(false);
-  const available = Number(item.stock) > 0;
-
-  async function openDelivery() {
-    setOpening(true);
-    // Returning from the delivery form should not add another unit.
-    if (item.quantity > inCart) {
-      dispatch(addToCart({ ...item, quantity: item.quantity - inCart }));
-    }
-    try {
-      await router.push("/checkout");
-    } finally {
-      setOpening(false);
-    }
-  }
-
+export function AddButton({ item, inCart, onAdded }: {
+  item: CartItem;
+  inCart: number;
+  onAdded?: () => void;
+}) {
+  const add = useContext(CartFeedback);
+  const stock = Number(item.stock);
+  const disabled = !(stock >= inCart + item.quantity);
   return (
-    <button type="button" disabled={!available || opening} onClick={openDelivery}
-      className="min-h-11 min-w-0 flex-1 rounded-xl bg-brand-700 px-1 py-1 text-xs font-bold leading-tight text-white transition hover:bg-brand-800 active:scale-95 disabled:bg-slate-200 disabled:text-slate-600 motion-reduce:transform-none sm:text-sm">
-      {available ? "Đặt giao hàng ngay" : "Hết hàng"}
+    <button type="button" disabled={disabled}
+      aria-label={disabled ? undefined : "Thêm " + item.name + " vào giỏ"}
+      onClick={event => {
+        add(item, event.currentTarget);
+        onAdded?.();
+      }}
+      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-brand-700 px-1 py-1 text-xs font-bold leading-tight text-white transition hover:bg-brand-800 active:scale-95 disabled:bg-slate-200 disabled:text-slate-600 motion-reduce:transform-none sm:text-sm">
+      <ShoppingCart size={16} className="shrink-0 max-[350px]:hidden" />
+      {!stock ? "Hết hàng" : disabled ? "Đã đạt tối đa" : "Thêm vào giỏ"}
     </button>
   );
 }
 
 export function CartFeedbackProvider({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
+  const { pathname } = useRouter();
+  const [open, setOpen] = useState(false);
+  const { totalQuantity, totalAmount } = useAppSelector(state => state.cart);
+  const showBar = totalQuantity > 0 && !["/gio-hang", "/checkout", "/dat-hang-thanh-cong"].includes(pathname);
+  const openCart: MouseEventHandler<HTMLAnchorElement> = event => {
+    if (window.matchMedia("(min-width: 1024px)").matches || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    setOpen(true);
+  };
   const [notice, setNotice] = useState<CartItem | null>(null);
   useEffect(() => {
     if (!notice) return;
@@ -74,14 +83,50 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
 
   function add(item: CartItem, source: HTMLElement) {
     dispatch(addToCart(item));
-    setNotice(item);
-    animateAddition(source, item.quantity);
+    if (window.matchMedia("(min-width: 1024px)").matches) setNotice(item);
+    requestAnimationFrame(() => animateAddition(source, item.quantity));
   }
 
   return (
     <CartFeedback.Provider value={add}>
-      {children}
-      <div role="status" className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[1050] mx-auto max-w-sm">
+      <MobileCart.Provider value={openCart}>{children}</MobileCart.Provider>
+      {showBar && (
+        <div className="h-[calc(5rem+env(safe-area-inset-bottom))] lg:hidden">
+          <button id="floating-cart" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
+            className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[1020] mx-auto flex min-h-14 max-w-md items-center justify-between gap-2 rounded-2xl bg-brand-700 px-4 py-3 text-white shadow-[0_6px_24px_#7c2d1240] motion-safe:animate-in motion-safe:slide-in-from-bottom-4">
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <ShoppingCart size={20} /> Giỏ hàng
+              <span key={totalQuantity} className="min-w-6 rounded-full bg-white px-1.5 py-1 text-xs text-brand-800 motion-safe:animate-pop-in">{totalQuantity}</span>
+            </span>
+            <span aria-live="polite" className="flex items-center gap-1 text-sm font-bold">{formatCurrency(totalAmount)} <ChevronUp size={16} /></span>
+          </button>
+        </div>
+      )}
+      <Drawer placement="bottom" height="min(82dvh, 680px)" open={open} onClose={() => setOpen(false)}
+        zIndex={1200} title={"Giỏ hàng (" + totalQuantity + ")"}
+        styles={{ content: { borderRadius: "22px 22px 0 0" }, body: { background: "#f8fafc", padding: 12, overscrollBehavior: "contain" } }}
+        footer={
+          <div className="pb-[env(safe-area-inset-bottom)]">
+            {totalQuantity > 0 && (
+              <div className="flex items-center justify-between py-2 text-base">
+                Tạm tính <strong aria-live="polite">{formatCurrency(totalAmount)}</strong>
+              </div>
+            )}
+            {totalQuantity > 0 && pathname !== "/checkout" && (
+              <Link href="/checkout" className="flex min-h-12 items-center justify-center rounded-xl bg-brand-700 font-bold !text-white">
+                Đặt giao hàng ngay
+              </Link>
+            )}
+            <button className="min-h-11 w-full font-semibold text-brand-700" onClick={() => setOpen(false)}>
+              {pathname === "/checkout" ? "Quay lại thông tin giao hàng" : "Chọn thêm sản phẩm"}
+            </button>
+          </div>
+        }>
+        <div data-lenis-prevent>
+          {totalQuantity ? <CartItems /> : <p className="py-10 text-center text-slate-500">Giỏ hàng trống</p>}
+        </div>
+      </Drawer>
+      <div role="status" className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[1050] mx-auto hidden max-w-sm lg:block">
         {notice && (
           <div className="flex items-center gap-2 rounded-2xl bg-slate-900 px-3 py-2 text-sm text-white shadow-xl motion-safe:animate-pop-in">
             <CircleCheck size={20} className="shrink-0 text-emerald-400" />

@@ -1,3 +1,4 @@
+import { useMobileCart } from "@/components/common/CartFeedback";
 import Link from "next/link";
 import MainLayout from "@/layouts/MainLayout";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
@@ -20,6 +21,7 @@ import formatCurrency from "@/utils/formatCurrency";
 const { Text } = Typography;
 
 export default function CheckoutPage() {
+  const openCart = useMobileCart();
   const [form] = Form.useForm();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -83,7 +85,7 @@ export default function CheckoutPage() {
         </p>
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={10}>
-            <Card title="Sản phẩm giao" extra={<Link href="/gio-hang">Chỉnh sửa</Link>}>
+            <Card title="Sản phẩm giao" extra={<Link href="/gio-hang" onClick={openCart}>Chỉnh sửa</Link>}>
               <ul className="divide-y divide-slate-100">
                 {items.map(item => (
                   <li key={item.product_id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">

@@ -4,9 +4,8 @@ import React from "react";
 import Product from "@/models/Product";
 import formatCurrency from "@/utils/formatCurrency";
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
 import { useAppSelector } from "@/redux/hooks";
-import { DeliveryButton, useAddToCart } from "@/components/common/CartFeedback";
+import { AddButton } from "@/components/common/CartFeedback";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
@@ -15,7 +14,6 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
-  const add = useAddToCart();
   const id = String(product.id);
   const count = useAppSelector(state =>
     state.cart.items.find(item => item.product_id === id)?.quantity ?? 0
@@ -85,17 +83,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
           </div>
         </div>
       </Link>
-      <button
-        type="button"
-        disabled={!(stock > count)}
-        aria-label={"Thêm " + product.name + " vào giỏ"}
-        className="absolute left-1 top-1 z-[2] grid size-11 place-items-center rounded-full border border-brand-100 bg-white/95 text-brand-700 shadow-sm hover:bg-brand-50 disabled:text-slate-400"
-        onClick={event => add(item, event.currentTarget)}
-      >
-        <ShoppingCart size={18} />
-      </button>
       <div className="mx-1.5 mb-2 flex sm:mx-3 sm:mb-3">
-        <DeliveryButton item={item} inCart={count} />
+        <AddButton item={item} inCart={count} />
       </div>
     </article>
   );

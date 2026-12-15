@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Gift,
   Phone,
-  ShoppingCart,
   Truck,
   ShieldCheck,
   Headphones,
@@ -26,7 +25,7 @@ import Container from "@/components/common/Container";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/redux/hooks";
-import { DeliveryButton, useAddToCart } from "@/components/common/CartFeedback";
+import { AddButton } from "@/components/common/CartFeedback";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/MotionBits";
 import { NextSeo } from "next-seo";
 import JsonLd from "@/components/seo/JsonLd";
@@ -75,7 +74,6 @@ const fetchTopProducts = async (excludeId: number | string) => {
 
 const ProductDetail = () => {
   const router = useRouter();
-  const add = useAddToCart();
   const { slug } = router.query;
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [topProducts, setTopProducts] = useState<Product[]>([]);
@@ -408,7 +406,7 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       aria-label="Tăng"
-                      disabled={quantity >= item.stock || quantity >= 99}
+                      disabled={quantity >= remaining || quantity >= 99}
                       className="flex h-11 w-11 items-center justify-center text-slate-600 hover:bg-slate-50"
                       onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                     >
@@ -416,15 +414,7 @@ const ProductDetail = () => {
                     </button>
                   </div>
                   <div className="flex w-full gap-2 sm:w-auto sm:min-w-[220px] sm:flex-1">
-                    <button type="button" aria-label="Thêm vào giỏ hàng" disabled={!inStock || quantity > remaining}
-                      className="grid size-11 shrink-0 place-items-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700 disabled:text-slate-400"
-                      onClick={event => {
-                        add(item, event.currentTarget);
-                        setQuantity(1);
-                      }}>
-                      <ShoppingCart size={20} />
-                    </button>
-                    <DeliveryButton item={item} inCart={inCart} />
+                    <AddButton item={item} inCart={inCart} onAdded={() => setQuantity(1)} />
                   </div>
                 </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMobileCart } from "./CartFeedback";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import {
@@ -23,6 +24,7 @@ type Suggest = { slug: string; name: string; image: string; price: number; old_p
 
 const SearchHeader = () => {
   const router = useRouter();
+  const openCart = useMobileCart();
   const cartTotalQuantity = useAppSelector((state) => state.cart.totalQuantity);
   const { items: navItems } = useCategoriesNav();
 
@@ -223,6 +225,7 @@ const SearchHeader = () => {
             <Link
               href="/gio-hang"
               id="cart-link"
+              onClick={openCart}
               aria-label={"Giỏ hàng, " + cartTotalQuantity + " sản phẩm"}
               className="relative flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl bg-brand-50 px-2 py-1.5 text-slate-800 hover:bg-slate-50"
             >
