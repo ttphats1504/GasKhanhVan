@@ -1,3 +1,4 @@
+import ClearCartButton from "@/components/common/ClearCartButton";
 import { createContext, useContext, useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -103,6 +104,7 @@ export function CartFeedbackProvider({ children }: { children: ReactNode }) {
         </div>
       )}
       <Drawer placement="bottom" height="min(82dvh, 680px)" open={open} onClose={() => setOpen(false)}
+        extra={open && totalQuantity > 0 ? <ClearCartButton /> : null}
         zIndex={1200} title={"Giỏ hàng (" + totalQuantity + ")"}
         styles={{ content: { borderRadius: "22px 22px 0 0" }, body: { background: "#f8fafc", padding: 12, overscrollBehavior: "contain" } }}
         footer={

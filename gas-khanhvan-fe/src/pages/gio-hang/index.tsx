@@ -1,15 +1,14 @@
+import ClearCartButton from "@/components/common/ClearCartButton";
 import CartItems from "@/components/common/CartItems";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
 import MainLayout from "@/layouts/MainLayout";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { clearCart } from "@/redux/slices/cartSlice";
+import { useAppSelector } from "@/redux/hooks";
 import formatCurrency from "@/utils/formatCurrency";
 
 const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white transition hover:bg-brand-800 active:scale-95 motion-reduce:transform-none";
 
 export default function CartPage() {
-  const dispatch = useAppDispatch();
   const { items, totalAmount, totalQuantity } = useAppSelector(state => state.cart);
 
   if (!items.length) return (
@@ -31,10 +30,7 @@ export default function CartPage() {
           </Link>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-2xl font-extrabold tracking-tight lg:text-3xl">Giỏ hàng</h1>
-            <button className="min-h-11 text-sm text-slate-500 hover:text-red-600"
-              onClick={() => { if (window.confirm("Xóa tất cả sản phẩm khỏi giỏ hàng?")) dispatch(clearCart()); }}>
-              Xóa tất cả
-            </button>
+            <ClearCartButton />
           </div>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <CartItems />

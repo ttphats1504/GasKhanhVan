@@ -21,6 +21,11 @@ test('cart quantities, stock limit, totals and persistence', () => {
   run(removeFromCart('1'));
   assert.equal(state.totalQuantity, 0);
   run(addToCart(item));
+  run(addToCart({...item, product_id: '2'}));
   run(clearCart());
+  state = undefined;
+  run(hydrateCart());
+  assert.deepEqual(state.items, []);
+  assert.equal(state.totalQuantity, 0);
   assert.equal(state.totalAmount, 0);
 });
